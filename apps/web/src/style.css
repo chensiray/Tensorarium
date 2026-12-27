@@ -1,0 +1,369 @@
+@import 'tailwindcss';
+:root {
+  --paper: #f4f6fb;
+  --ink: #16203a;
+  --muted: #536683;
+  --line: #d7dfed;
+  --accent: #5745dd;
+  --plot: #101b33;
+  --mint: #47e4c6;
+  --coral: #ff8c81;
+  --focus: #ffba62;
+  font:
+    16px/1.55 'Segoe UI',
+    'Microsoft YaHei UI',
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+.wrap {
+  width: min(92%, 1160px);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+header .wrap {
+  height: 72px;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-size: 24px;
+}
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.language {
+  color: var(--muted);
+  padding-inline: 10px;
+}
+.intro {
+  margin: 34px 0 24px;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+p,
+footer {
+  color: var(--muted);
+}
+p {
+  margin-top: 6px;
+}
+.reset,
+.detail button {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 0 16px;
+}
+button:enabled:hover {
+  color: var(--accent);
+  background: #eeecff;
+}
+.lab {
+  background: var(--plot);
+  color: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 22px #15245118;
+}
+.lab button:focus-visible {
+  outline-color: white;
+}
+.toolbar {
+  padding: 16px 28px;
+  border-bottom: 1px solid #ffffff24;
+}
+.filters {
+  gap: 4px;
+}
+.filters button {
+  color: #c7d3ed;
+  padding: 0 18px;
+}
+.filters button:hover {
+  background: #283759;
+  color: white;
+}
+.filters button[aria-pressed='true'] {
+  background: #6351da;
+  color: white;
+}
+.legend {
+  font-size: 14px;
+  color: #c7d3ed;
+}
+.legend span {
+  width: 104px;
+  height: 10px;
+  background: linear-gradient(90deg, var(--coral), #253554, var(--mint));
+  border-radius: 3px;
+}
+.diagram {
+  display: grid;
+  grid-template-columns: 1fr 0.28fr 0.82fr 0.28fr 1fr;
+  padding: 30px 6% 42px;
+  align-items: center;
+  justify-items: center;
+  background: radial-gradient(#9ab3e51c 0.8px, transparent 1px) center/18px 18px;
+}
+.layer {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 22px;
+}
+.pixels canvas {
+  width: 100%;
+  height: 100%;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 600;
+}
+small {
+  font: 14px var(--font-mono);
+  color: #b8c7e5;
+  margin-left: 8px;
+}
+.pixels,
+.map,
+.kernel {
+  width: min(100%, 268px);
+  aspect-ratio: 1;
+  position: relative;
+}
+.window {
+  position: absolute;
+  width: calc(300% / 7);
+  height: calc(300% / 7);
+  background: #ffae3c20;
+  outline: 3px solid var(--focus);
+  border-radius: 4px;
+}
+.op {
+  color: #abbcdd;
+  font-size: 32px;
+  padding-top: 52px;
+}
+.op svg {
+  width: 36px;
+  height: 36px;
+}
+.kernel,
+.map {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  font: 18px var(--font-mono);
+}
+.map button {
+  min-height: 0;
+  border-radius: 6px;
+  font: inherit;
+}
+.map button:hover,
+.map button[aria-pressed='true'] {
+  outline: 3px solid var(--focus);
+  z-index: 1;
+}
+.map span {
+  grid-column: 1/-1;
+  align-self: center;
+  text-align: center;
+}
+.kernel {
+  width: min(85%, 184px);
+  grid-template-columns: repeat(3, 1fr);
+}
+.kernel span {
+  display: grid;
+  place-items: center;
+  background: #253554;
+  color: #c6d3ed;
+  border-radius: 7px;
+}
+.kernel [data-sign='1'] {
+  background: #124949;
+  color: #84ffe4;
+}
+.kernel [data-sign='-1'] {
+  background: #572f42;
+  color: #ffb4a8;
+}
+.detail {
+  margin-top: 22px;
+  padding: 22px 28px 28px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.detail code {
+  color: var(--accent);
+  font-size: 17px;
+}
+.detail button {
+  width: 44px;
+  padding: 0;
+}
+.equation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  font: clamp(14px, 1.3vw, 17px)/1.6 var(--font-mono);
+}
+.equation span,
+.equation strong {
+  white-space: nowrap;
+}
+.equation em {
+  color: var(--muted);
+  font-style: normal;
+  margin-right: 10px;
+}
+.equation b {
+  color: var(--accent);
+}
+.equation strong {
+  color: var(--accent);
+  font-size: 21px;
+  margin-left: auto;
+}
+output {
+  display: inline-block;
+  padding: 2px 12px;
+  background: #eeecff;
+  border-radius: 8px;
+}
+footer {
+  font-size: 14px;
+  padding: 18px 0 32px;
+}
+@media (max-width: 900px) {
+  .diagram {
+    padding: 24px 4% 32px;
+  }
+  .map,
+  .kernel {
+    font-size: 15px;
+    gap: 3px;
+  }
+  .layer h2 {
+    font-size: 16px;
+  }
+  .toolbar {
+    padding: 12px 16px;
+  }
+  .filters button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  header .wrap {
+    height: 60px;
+  }
+  .intro {
+    margin: 20px 0 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .intro > div {
+    display: contents;
+  }
+  .intro p {
+    grid-area: 2/1/3/3;
+  }
+  p {
+    font-size: 14px;
+  }
+  .reset {
+    padding-inline: 10px;
+  }
+  .diagram {
+    grid-template-columns: 1fr 24px 1fr;
+    gap: 12px 4px;
+    padding: 20px 14px;
+  }
+  .op {
+    padding-top: 40px;
+    font-size: 22px;
+  }
+  .op:nth-child(4) {
+    display: none;
+  }
+  .layer {
+    gap: 12px;
+  }
+  .layer:last-child {
+    grid-column: 1/-1;
+    margin-top: 10px;
+  }
+  .layer h2 {
+    font-size: 14px;
+    text-align: center;
+  }
+  small {
+    font-size: 12px;
+    margin-left: 2px;
+  }
+  .kernel {
+    width: 85%;
+  }
+  .map {
+    width: min(95%, 250px);
+  }
+  .toolbar {
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 6px;
+  }
+  .filters {
+    width: 100%;
+  }
+  .filters button {
+    flex: 1;
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+  .legend {
+    font-size: 12px;
+  }
+  .detail {
+    padding: 14px;
+  }
+  .detail h2 {
+    font-size: 16px;
+  }
+  .equation {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .equation em {
+    margin-right: 5px;
+  }
+}

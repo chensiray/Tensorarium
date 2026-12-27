@@ -1,0 +1,10 @@
+.superpowers/
+node_modules/
+dist/
+apps/web/Tensorarium-pages*.zip
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.env*
+!.env.example

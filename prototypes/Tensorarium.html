@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tensorarium · 交互原型</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#16203a;--muted:#596983;--line:#dee4ed;--purple:#5745dd;--wash:#f0efff;--panel:#fff;--base:#f4f6fb;--mono:"Cascadia Mono",Consolas,monospace}
+body{margin:0;background:var(--base);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+button,input,select{color:inherit;font:inherit}button,select{cursor:pointer}button,select,.btn{background:var(--panel);border:1px solid var(--line);border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;padding:0 16px;height:40px;white-space:nowrap;transition:.15s}
+button:hover,select:hover,.btn:hover{background:var(--wash);color:var(--purple);border-color:var(--purple)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #a9abfa;outline-offset:3px}
+input[type=range]{cursor:pointer;accent-color:var(--purple);min-width:30px}
+.icon{height:18px;width:18px;flex:none;vertical-align:middle}
+.primary{background:var(--purple);color:white;border-color:transparent;box-shadow:0 3px 6px #3730a31a;font-weight:600}
+.primary:hover{background:#453bc4;color:white}
+.flex,.actions{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.shell{max-width:1250px;width:92%;margin:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .shell{height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:700;gap:9px}
+.brand svg{width:36px;height:36px}
+nav{display:flex;height:100%;gap:8px;margin-right:5%;align-items:center}
+nav a{position:relative;text-decoration:none;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:15px;padding:0 17px;height:40px;border-radius:10px;font-weight:500}
+nav a:hover,nav a[aria-current]{color:var(--purple)}
+nav a[aria-current]{font-weight:650;background:var(--wash)}
+
+.ghost{background:none;border:0;color:var(--muted);padding:0 6px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.1vw,31px);letter-spacing:0;line-height:1.38;font-weight:700}
+h2{font-size:18px}h3{font-size:15px}
+p{color:var(--muted);line-height:1.75}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding:26px 0 21px}
+.intro p{margin-top:6px;font-size:15px}
+.tag{color:var(--purple);font-size:12px;font-weight:600;background:var(--wash);padding:3px 9px;letter-spacing:.6px;border-radius:6px}
+.panel{background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 12px #24346606;border-radius:16px}
+.scroll{overflow:auto}
+/* The dark plotting surface uses luminance to encode activation. */
+.scope{
+  color:var(--ink);
+  --ink:#f4f6ff;--muted:#b7c5e0;--purple:#c2b5ff;--panel:#101b33;
+  --line:#344463;--wash:#302e60;
+  border:0;box-shadow:0 8px 22px #15245118;
+}
+#scroller{
+  border-radius:16px 16px 0 0;scrollbar-color:#52648b var(--panel);
+  background:radial-gradient(#9ab3e515 .8px,transparent 1px) center/18px 18px;
+}
+#scroller:focus-visible{outline:2px solid var(--purple);outline-offset:-3px}
+.scope .legend{border-color:var(--line);background:#ffffff04}
+#samples button{background:#1e2c48;color:var(--ink)}
+#samples button:is(.chosen,:hover){background:#453897;color:white;border-color:#a696ff}
+.scope .caption:hover b,.scope .selected .caption b{color:var(--purple)}
+.scope .selected .caption b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 7px 3px -14px}
+.flow{position:relative;display:grid;grid-template-columns:21fr 18fr 17fr 17fr 24fr;column-gap:1%;padding:24px 2% 26px;min-width:810px}
+.layer{text-align:center;z-index:1;position:relative;pointer-events:none}
+.layer button,.layer canvas,.layer .output{pointer-events:auto}
+.caption{margin-bottom:16px;display:inline-flex;flex-direction:column;align-items:center;gap:2px;height:47px;cursor:pointer;background:none;padding:0;color:var(--ink);border:none;border-radius:5px}
+.caption:hover{background:none}
+.caption b{font-size:16px}
+.caption small{font:13px/1.5 var(--mono);color:var(--muted)}
+
+:root{--map:clamp(62px,5.55vw,76px);--diagram:calc(4 * var(--map) + 42px)}
+.group{height:var(--diagram);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#pen{justify-content:center;gap:14px}
+#digit{width:min(88%,210px);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair;border:1px solid #53648a;border-radius:11px;background:#192743;box-shadow:0 6px 18px #050e2338}
+#samples{width:90%;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#samples button{width:clamp(29px,2.7vw,36px);padding:0;height:34px;font:600 16px var(--mono);border-radius:7px}
+button.chosen{background:var(--wash);border-color:#a69efb;color:var(--purple)}
+#samples .icon{width:16px}
+@media(max-width:1040px){#samples{width:100%;gap:3px}#samples button{width:27px;height:30px}}
+.swipe,#compact{display:none}
+@media(max-width:890px){#compact{display:block;color:var(--purple);font-weight:600}.legend .key{display:none}}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.map{width:var(--map);height:var(--map);padding:0;border:1px solid #317e83;border-radius:7px;overflow:hidden;box-shadow:0 2px 4px #2520580a}
+.map canvas{width:100%;height:100%;image-rendering:pixelated}
+.map{position:relative}
+.map .region{position:absolute;pointer-events:none;width:calc(100% / 7);height:calc(100% / 7);border:1.8px solid #ff9136;background:#ffb55e55}
+#pool .map{height:calc(var(--map) * .74);width:calc(var(--map) * .74);border-color:#48649d}
+#pool{padding-block:calc(var(--map)*.13)}
+.map:hover,.map.sel,.dot.sel,.dot:hover{outline:2px solid var(--purple);outline-offset:3px}
+.dot{height:calc(var(--diagram) / 16.5);width:calc(var(--diagram) / 16.5);border-radius:50%;padding:0;border:1px solid #ad9bff;box-shadow:0 0 0 3px #101b33,0 0 12px #977eff44}
+.output{width:91%;margin-left:auto;max-width:238px;padding:1px 0}
+.prob{border:none;width:100%;border-radius:5px;font:14px var(--mono);background:transparent;display:grid;grid-template-columns:25px 1fr 60px;height:9.5%;padding:0;gap:7px;color:var(--muted)}
+.prob b{font:600 16px var(--mono);color:var(--ink)}
+.prob span{text-align:right}.track{height:10px;background:#283651;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:#bcb9fb;border-radius:3px}
+.prob.high,.prob.high b{color:#d6cbff;font-weight:700}.prob.high b{background:#694fdc;color:white;border-radius:5px}
+.high .track{height:11px}.high .track i{background:linear-gradient(90deg,#8366ff,#c3b4ff)}
+.legend{border-top:1px solid #e9edf4;padding:13px 26px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.legend>div{gap:8px}.legend .icon{color:var(--purple);width:16px}
+.scale{width:88px;height:10px;background:linear-gradient(90deg,#123542,#54efce);border-radius:3px}
+#inspect{margin-top:18px;padding:21px 27px;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:148px}
+.detail{max-width:510px;flex:1}.detail p{margin-top:7px;font-size:14px}
+.detail h2{display:flex;align-items:center;gap:11px}
+.calc{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);font-size:20px;color:var(--muted);text-align:center}
+.calc small{display:block;font:12px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;margin-bottom:6px;color:var(--muted)}
+.matrix{display:grid;gap:2px;grid-template-columns:repeat(var(--n),1fr);border-radius:5px;overflow:hidden}
+.matrix span{display:grid;place-items:center;height:24px;min-width:34px;font:13px var(--mono)}
+.big{font:600 26px/1.6 var(--mono);color:var(--purple)}
+.scalar{padding:3px 10px;background:var(--wash);color:var(--purple);font:600 19px var(--mono);border-radius:7px}
+footer{padding:18px 0 28px;font-size:12px;color:var(--muted);gap:12px;flex-wrap:wrap}
+dialog{max-width:min(440px,90%);background:var(--panel);color:var(--ink);border:none;border-radius:18px;padding:26px;box-shadow:0 16px 100px #0002}
+dialog::backdrop{background:#14173566}
+dialog p{margin:13px 0 18px}dialog button{float:right}
+[hidden]{display:none!important}
+@media(max-width:920px){
+header .shell{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}nav{order:3;justify-content:space-around;flex:0 0 100%;height:52px;gap:2px;margin:0}nav a{padding-inline:7px;font-size:14px;gap:6px}
+.intro{padding:21px 0 17px;gap:14px}.intro p{font-size:14px}
+#inspect{align-items:start;flex-direction:column;padding:18px}.calc{width:100%}.matrix span{min-width:26px}
+.detail{max-width:none}.legend{padding:12px 16px}
+}
+@media(max-width:580px){.shell{width:94%}.calc{font-size:14px;gap:8px;flex-wrap:wrap}.matrix span{font-size:11px;min-width:22px}.scalar{font-size:14px;padding:4px}.caption b{font-size:14px}.brand{font-size:20px}nav a{font-size:13px}.intro .actions{gap:6px}button{padding-inline:12px}.legend{font-size:12px}}
+
+.options{background:#f9faff;border-radius:16px 16px 0 0;padding:16px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:12px}
+#sets{gap:5px}#sets button{padding:0 9px;gap:5px;font-size:13px}#sets canvas{width:28px;height:28px}
+select{padding:0 25px 0 10px;font:15px var(--mono)}
+#epoch{font-size:19px;color:var(--purple);min-width:56px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 34%;min-height:472px}
+.netarea{padding:20px 24px 15px;border-right:1px solid var(--line)}
+.netarea button{font-size:13px;padding-inline:11px;height:34px}
+#more{cursor:grab;background:var(--wash);color:var(--purple);border:1px dashed #a4a1eb}
+#net{position:relative;min-width:490px;margin:12px 0;background:radial-gradient(#dfe3ec .8px, transparent .9px) 0 0/16px 16px;border-radius:10px}
+#net.drop{box-shadow:inset 0 0 0 2px var(--purple);background:var(--wash)}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#columns{display:flex;justify-content:space-between;text-align:center;position:relative;padding:8px 1%}
+.col{width:20%;max-width:100px}
+.col>div:first-child{font-size:13px;color:var(--muted);height:33px}
+.col>div:nth-child(2){display:flex;height:305px;flex-direction:column;align-items:center;justify-content:space-evenly}
+.col canvas{width:54px;height:54px;image-rendering:auto;border:1px solid #a5abc4;box-shadow:0 2px 3px #22336615;border-radius:8px}
+.col .flex{height:32px;margin-top:10px;justify-content:center}
+.col button{height:25px;width:25px;font-size:17px;border-radius:50%}
+.netarea .legend{border:none;padding:0}.mark{width:20px;height:3px;display:inline-block;border-radius:4px}
+.neg,.brush+.brush{background:#eb9143}.pos,.brush:first-child{background:#6857da}
+.field{padding:20px 7% 18px;align-self:start}
+.field>div:first-child{height:34px}
+.brush{border:2px solid white;width:21px;height:21px;border-radius:50%;padding:0}
+.brush.chosen{outline:1.6px solid var(--ink)}
+#result{display:block;width:100%;height:auto;max-width:365px;aspect-ratio:1;cursor:crosshair;margin:18px auto;border:1px solid var(--line);border-radius:10px}
+.stats{color:var(--muted);font-size:12px;gap:4px}.stats b{display:block;font-size:clamp(17px,1.6vw,22px);color:var(--ink)}
+#curve{width:28%}
+@media(max-width:980px){.bench{grid-template-columns:100%}.netarea{border-right:0;border-bottom:1px solid var(--line);padding:14px}.field{width:100%;max-width:510px;justify-self:center}.options{padding:13px}#sets button{padding:0 5px}.options label, .options b{font-size:13px}}
+@media(max-width:520px){#sets canvas{display:none}.netarea .legend{gap:8px}#sets button{height:32px;padding-inline:10px}}
+
+body.dark{--base:#12131e;--ink:#f6f5ff;--panel:#1c1d2c;--line:#333549;--muted:#aaafc7;--wash:#2b2946;--purple:#b4a6ff;color-scheme:dark}
+.dark .primary{color:white;background:#634dd0}.dark .primary:hover{background:#7056d9}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px}
+#print{display:block;width:100%;height:auto;aspect-ratio:1.6;border-radius:15px;touch-action:none;cursor:move}
+.controls>div:first-child{border-bottom:1px solid var(--line);padding-bottom:10px}
+.controls{padding:14px 22px 22px;display:flex;flex-direction:column;gap:17px;align-self:start}
+.controls h3{font-size:14px;font-weight:500}
+.controls input[type=range]{width:100%;margin:10px 0 0;display:block}
+#seed,#nonlin{font:15px var(--mono);border-radius:7px;border:1px solid #424056;background:#141622;width:104px;padding:0 10px;height:34px}
+.artcap,.controls span,.controls output{color:var(--muted);font-size:13px}
+.artcap{margin:13px 0}
+#palette,#layers{margin-top:12px;justify-content:space-between}
+#palette button{border:0;border-radius:6px;width:22%;height:30px}
+#palette .chosen{outline:2px solid var(--purple);outline-offset:3px}
+#layers canvas{border-radius:6px;width:22%;aspect-ratio:1}
+@media(max-width:880px){.studio{grid-template-columns:100%;gap:4px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}.controls>div:first-child{grid-column:1/-1}}
+@media(max-width:590px){.controls{display:flex}.artcap{font-size:11px}}
+input:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+@media(max-width:890px){
+  .scope .legend{gap:6px 16px}
+  .scope .hint{display:none}
+  .scope .swipe{display:inline}
+}
+@media(max-width:580px){
+  .intro{gap:12px}.intro p{line-height:1.6}
+  .intro .actions{width:100%;gap:8px}
+  .actions button{flex:1;height:44px}
+  .flow{min-width:910px;padding-inline:12px}
+  #samples{gap:5px}#samples button{width:32px;height:39px}
+  .legend{padding-inline:12px}
+  #inspect{padding:16px 12px;gap:15px}
+  .calc{gap:6px}
+  #net{min-width:0;margin:8px 0}
+  .col canvas{width:clamp(32px,10vw,48px);height:auto}
+  .col>div:first-child{font-size:12px;white-space:nowrap}
+  .col>div:nth-child(2){height:250px}
+  .col .flex{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;height:auto;justify-items:center}
+  .col .flex b{grid-area:1/1/2/3}
+  .col button{padding:0;width:clamp(23px,7vw,32px);height:clamp(23px,7vw,32px)}
+  .netarea{min-width:0}
+  .netarea>div:first-child button{padding-inline:7px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}
+  .options>div{grid-column:1/-1;justify-content:space-between}
+  .options label{justify-content:space-between;gap:4px;flex-wrap:wrap}
+  .options select{padding-inline:6px;font-size:14px}
+  .options>div:first-child{width:100%}
+  #sets{flex:1}#sets button{flex:1;padding-inline:5px;height:40px}
+  .artcap{font-size:12px}
+  footer #page{display:none}
+}
+@media(min-width:921px) and (max-height:820px){
+  :root{--map:62px}
+  header .shell{height:60px}
+  .intro{padding:16px 0}
+  .flow{padding-block:16px}
+  .caption{margin-bottom:12px}
+  #inspect{padding-block:12px;min-height:130px;margin-top:14px}
+  .scope .legend{padding-block:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="shell">
+<div class="brand flex"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke-width="3.3"><ellipse cx="20" cy="20" rx="8.8" ry="18" transform="rotate(44 20 20)" stroke="#6358e9"/><ellipse cx="20" cy="20" rx="8.8" ry="18" transform="rotate(-44 20 20)" stroke="#15b9b4"/></g><circle cx="20" cy="20" r="4.1" fill="#6053e1"/><circle cx="32" cy="8" r="4.2" fill="#6557e9"/></svg>Tensorarium</div>
+<nav aria-label="切换实验">
+<a href="#explore"><i data-icon="layers"></i>模型透视</a>
+<a href="#train"><i data-icon="graph"></i>训练沙盒</a>
+<a href="#art"><i data-icon="paint"></i>神经画室</a>
+</nav>
+<button class="ghost" id="help"><i data-icon="help"></i>操作指南</button>
+</div></header>
+<main class="shell">
+<section id="explore">
+<div class="intro">
+<div><div class="flex"><h1>手写数字识别</h1><span class="tag">CNN</span></div>
+<p>写下一个数字，观察卷积神经网络如何一步步认出它。</p></div>
+<div class="actions"><button id="reset"><i data-icon="reset"></i>重置</button><button class="primary" id="tour"></button></div>
+</div>
+<div class="panel scope">
+<div class="scroll" id="scroller" tabindex="0" role="region" aria-label="网络各层，可横向滚动"><div class="flow">
+<svg id="links" aria-hidden="true"></svg>
+<div class="layer"><button class="caption"><b>输入图像</b><small>16 × 16</small></button><div id="pen" class="group">
+<canvas id="digit" width="480" height="480" aria-label="手写输入区"></canvas><div id="samples"></div>
+</div></div>
+<div class="layer"><button class="caption"><b>卷积 + ReLU</b><small>4 × 14 × 14</small></button><div class="group" id="conv"></div></div>
+<div class="layer"><button class="caption"><b>最大池化</b><small>4 × 7 × 7</small></button><div class="group" id="pool"></div></div>
+<div class="layer"><button class="caption"><b>全连接层</b><small>12 个神经元</small></button><div class="group" id="dense"></div></div>
+<div class="layer"><button class="caption"><b>输出概率</b><small>Softmax</small></button><div class="output group" id="out"></div></div>
+</div></div>
+<div class="legend flex between"><div class="flex"><span class="hint"><i data-icon="pointer"></i> 点击特征图或神经元，查看计算细节</span><span class="swipe">左右滑动查看各层</span></div><div class="flex key">弱<span class="scale"></span>强<span style="margin-left:4px">卷积激活值</span></div><span id="compact" aria-live="polite"></span></div>
+</div>
+<div id="inspect" class="panel"></div>
+</section>
+<section id="train" hidden>
+<div class="intro">
+<div><div class="flex"><h1>训练一个分类器</h1><span class="tag">MLP</span></div>
+<p>改变隐藏层的结构，试试怎样才能把两种颜色的点分开。</p></div>
+<div class="actions"><button id="again" title="重新初始化权重"><i data-icon="reset"></i>重置</button><button id="single"><i data-icon="step"></i>单步</button><button class="primary" id="run"></button></div></div>
+<div class="panel">
+<div class="options flex between">
+<div class="flex"><b>数据集</b><div class="flex" id="sets"></div></div>
+<label class="flex">激活函数<select id="act"><option>Tanh</option><option>ReLU</option><option>Linear</option></select></label>
+<label class="flex">学习率<select id="lr"><option>0.03</option><option>0.1</option><option selected>0.3</option><option>1</option></select></label>
+<div class="flex">训练轮次<b class="mono" id="epoch"></b></div>
+</div>
+<div class="bench">
+<div class="netarea">
+<div class="flex between"><h2>网络结构</h2><div class="flex"><button id="less" title="移除最后一个隐藏层">− 移除层</button><button id="more" draggable="true" title="点击或拖至网络中插入新层">＋ 隐藏层</button></div></div>
+<div class="scroll">
+<div id="net"><svg id="wires" aria-hidden="true"></svg><div id="columns"></div></div>
+</div>
+<div class="flex between legend"><span id="param"></span><div class="flex"><span class="mark pos"></span>正权重<span class="mark neg"></span>负权重</div></div>
+</div>
+<div class="field">
+<div class="flex between"><h2>决策边界</h2><div class="flex"><button class="brush" aria-label="添加紫色样本"></button><button class="brush" aria-label="添加橙色样本"></button></div></div>
+<canvas width="600" height="600" id="result" title="点击添加样本"></canvas>
+<div class="flex between stats"><div>训练准确率<b class="mono" id="acc"></b></div><div>交叉熵损失<b class="mono" id="loss"></b></div><canvas id="curve" width="190" height="76" aria-label="损失曲线"></canvas></div>
+</div>
+</div>
+</div>
+</section><section id="art" hidden>
+<div class="intro">
+<div><div class="flex"><h1>神经画室</h1><span class="tag">CPPN</span></div><p>把每个像素的坐标交给小网络，用它的输出画一幅画。</p></div>
+<div class="actions"><button id="random"><i data-icon="shuffle"></i>随机变异</button><button class="primary" id="download"><i data-icon="save"></i>保存 PNG</button></div></div>
+<div class="studio">
+<div><canvas id="print" width="1200" height="750" aria-label="神经网络生成的图案"></canvas>
+<div class="flex between artcap"><span>在图中拖动，改变图案的相位和尺度</span><span class="mono">1200 × 750</span></div></div>
+<div class="controls panel">
+<div class="flex between"><h2>画笔参数</h2><button class="ghost" id="restore"><i data-icon="reset"></i>还原</button></div>
+<div class="flex between"><label for="seed">权重种子</label><input type="number" min="0" max="99999" step="1" value="137" id="seed"></div>
+<div class="flex between"><label for="nonlin">激活函数</label><select id="nonlin"><option>Sin</option><option>Tanh</option></select></div>
+<div><div class="flex between"><label for="freq">空间频率</label><output class="mono" id="freqV"></output></div><input type="range" id="freq" value="2.1" min=".3" max="6" step=".01"></div>
+<div><div class="flex between"><label for="phase">相位偏移</label><output class="mono" id="phaseV"></output></div><input type="range" id="phase" value="1.1" min="-3.14" max="3.14" step=".01"></div>
+<div><h3>调色板</h3><div class="flex" id="palette"></div></div>
+<div><div class="flex between"><h3>隐藏层响应</h3><span class="mono">3 → 8 → 4 → 1</span></div><div id="layers" class="flex"></div></div>
+</div>
+</div>
+</section>
+<footer class="flex between"><span id="note"></span><span class="mono" id="page"></span></footer>
+</main>
+<dialog id="guide"><h2>操作指南</h2><div id="how"></div><form method="dialog"><button class="primary">知道了</button></form></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const paths={
+layers:'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+graph:'M5 6l7 6-7 6M12 12l7-6m-7 6 7 6M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+paint:'M16 14c5.9-5.8 6.7-10.3 5.5-11.5S16 2 10 9L7 12l5 5zM6 14c-4 0-1 5-5 7 4 1 10 1 10-3M9 10l5 5',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14 M12 17h.01',
+reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+pointer:'M5 3l15 9-7 1 4 6-3 2-4-7-5 5z',
+play:'M6 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',step:'M4 5v14l11-7zM19 5v14',
+erase:'m3 12 9-9q1.5-1.5 3 0l6 6q1 1 0 2L11 21H7l-5-6q-1-1 1-3M7 8l10 10M11 21h10',
+right:'M3 12h18m-7-7 7 7-7 7',save:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
+shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-7q2-2 4-2h3m-3-3 3 3-3 3'
+};
+function icon(name){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="'+(['play','pause','step'].includes(name)?'currentColor':'none')+'"><path d="'+paths[name]+'"/></svg>'}
+$$('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*clamp(t))),rgb=(a,b,t)=>'rgb('+mix(a,b,t).join(',')+')';
+function random(seed){
+  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+}
+const digits=[
+ [[7,2,5,3,3.7,6,3.5,10,4.5,12.6,6,13.6,9,13.6,11.4,11.5,12.1,7,11.5,4,10,2.3,7,2]],
+ [[5,5,8.6,2,8,13.5],[5,13.5,11,13.5]],
+ [[3.4,5,4.8,3,7,2,10,2.2,11.8,4,11.6,6,10,8,3.4,13.3,12.4,13.3]],
+ [[3.4,3.3,6.3,2,9.6,2,11.6,3.4,11.3,5.4,9,7.2,6.5,7.4,9.7,7.5,12,9.5,11.8,11.7,10,13.4,6.5,13.7,3.4,12.2]],
+ [[10,13.5,10.5,2,2.7,10,13,10]],
+ [[11.8,2.4,4.6,2.3,4,7.5,7.4,6.6,10,6.9,12,8.8,12,11,10.5,13,7,13.7,4,12.5]],
+ [[11,2.5,8,2.2,5.2,4.3,3.8,7.3,3.7,11,5.7,13.4,9,13.6,11.7,11.6,11.4,8.5,9,7,6,7.1,4,9]],
+ [[2.8,3.1,6.6,2.6,12.5,2.8,10.1,6.2,7.5,10.1,5.8,13.5]],
+ [[8.1,7.6,5.1,6,4.3,4.4,5.3,2.7,8,2,10.8,2.6,11.4,4.6,10,6.6,6.1,8.6,4,10.2,4.4,12.2,6.6,13.6,9.1,13.6,11.7,12.2,11.6,10.2,9.5,8.4,8.1,7.6]],
+ [[11.9,5.8,10.3,2.7,7.7,2,5.3,2.9,3.8,5.1,4.6,7.4,6.5,8.6,9,8.4,11.8,5.6,11,10,9,13,6.4,13.7]]
+];
+function stroke(a,x,y,X,Y,r){
+  const dx=X-x,dy=Y-y;
+  for(let j=Math.max(0,Math.floor(Math.min(y,Y)-r-1));j<Math.min(16,Math.max(y,Y)+r+1);j++)
+    for(let i=Math.max(0,Math.floor(Math.min(x,X)-r-1));i<Math.min(16,Math.max(x,X)+r+1);i++){
+      const u=i+.5-x,v=j+.5-y,t=Math.max(0,Math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy||1)));
+      a[j*16+i]=Math.max(a[j*16+i],Math.min(1,r+.55-Math.sqrt((u-t*dx)**2+(v-t*dy)**2)));
+    }
+}
+function sample(k,rnd=()=>.5){
+  const a=new Float32Array(256),d=()=>rnd()-.5,ox=d()*3,oy=d()*2.5,sx=1+d()*.53,sy=1+d()*.35,sk=d()*.55,r=1.08+d()*.88;
+  digits[k].forEach((line,l)=>{
+    if(l&&rnd()<.5)return;
+    let px,py;
+    for(let i=0;i<line.length;i+=2){
+      let x=8+(line[i]-8)*sx+ox+(line[i+1]-8)*sk+d()*.83,y=8+(line[i+1]-8)*sy+oy+d()*.83;
+      if(i)stroke(a,px,py,x,y,r);
+      px=x;py=y;
+    }
+  });
+  return a;
+}
+const filters=[[1,1,1,0,1,0,-1,-1,-1],[1,0,-1,1,1,-1,1,0,-1],[-1,-1,0,-1,1,1,0,1,1],[0,1,1,-1,1,1,-1,-1,0]];
+function features(a){
+  const m=new Float32Array(784),p=new Float32Array(196);
+  for(let c=0;c<4;c++){
+    let f=filters[c];
+    for(let y=0;y<14;y++)for(let x=0;x<14;x++){
+      let i=y*16+x,v=0;
+      for(let r=0;r<3;r++,i+=16)v+=a[i]*f[r*3]+a[i+1]*f[r*3+1]+a[i+2]*f[r*3+2];
+      let z=m[c*196+y*14+x]=Math.max(0,v),k=c*49+(y>>1)*7+(x>>1);
+      if(z>p[k])p[k]=z;
+    }
+  }
+  return {m,p};
+}
+const rng=random(987),weights=length=>Float64Array.from({length},()=>.09*(rng()-.5)),
+  W=weights(196*12),V=weights(12*10),b=new Float64Array(12),bias=new Float64Array(10);
+function classify(a,target){
+  let {m,p}=features(a),h=b.slice(),probs=bias.slice();
+  for(let j=0;j<12;j++){
+    for(let i=0;i<196;i++)h[j]+=W[j*196+i]*p[i];
+    h[j]=Math.tanh(h[j]);
+    for(let k=0;k<10;k++)probs[k]+=V[k*12+j]*h[j];
+  }
+  let sum=0;
+  for(let k=0;k<10;k++)sum+=(probs[k]=Math.exp(probs[k]));
+  for(let k=0;k<10;k++)probs[k]/=sum;
+  if(target!=null){
+    const dh=new Float64Array(12);
+    for(let k=0;k<10;k++){
+      const e=(Number(k===target)-probs[k])*.028;
+      bias[k]+=e;
+      for(let j=0;j<12;j++){
+        dh[j]+=V[k*12+j]*e;
+        V[k*12+j]+=e*h[j];
+      }
+    }
+    for(let j=0;j<12;j++){
+      const e=.07*dh[j]*(1-h[j]*h[j]);
+      b[j]+=e;
+      for(let i=0;i<196;i++)W[196*j+i]+=e*p[i];
+    }
+  }
+  return {m,p,h,probs,pred:probs.indexOf(Math.max(...probs))};
+}
+function prepare(){
+  for(let i=0;i<7800;i++)classify(sample(i%10,rng),i%10);
+}
+
+let ink=sample(7),res,stage=1,ch=0,cell=-1,unit=0,kind=null,timer=0;
+const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const digit=$('#digit'),pen=digit.getContext('2d');
+function paintMap(canvas,values,n,lo,hi,mark=-1){
+  const g=canvas.getContext('2d');
+  values.forEach((z,i)=>{
+    g.fillStyle=rgb(lo,hi,Math.pow(z/4,.73));g.fillRect(i%n,Math.floor(i/n),1,1);
+  });
+  if(mark>=0){g.fillStyle='#ff994a';g.fillRect(mark%n,Math.floor(mark/n),1,1)}
+}
+function connect(){
+  if($('#explore').hidden)return;
+  const rect=$('#links').getBoundingClientRect();
+  const coords=sel=>$$(sel).map(x=>{let r=x.getBoundingClientRect();return [r.left-rect.left,r.top-rect.top+r.height/2,r.right-rect.left]});
+  const cols=[coords('#digit'),coords('#conv button'),coords('#pool button'),coords('#dense button'),coords('#out button b')];
+  let html='';
+  cols.slice(1).forEach((targets,l)=>targets.forEach(([x,y],j)=>cols[l].forEach(([,v,u],i)=>{
+    if(l===1&&i!==j)return;
+    const hot=[j===ch,i===ch,i===ch&&stage===2||j===unit&&stage===3,j===(kind??res.pred)][l];
+    const c=['#50eace','#5edacf','#76a9ff','#ae97ff'][l],path='M'+u+' '+v+' C'+(u*.55+x*.45)+' '+v+' '+(u*.45+x*.55)+' '+y+' '+x+' '+y;
+    const opacity=hot?[.96,.96,.68,.86][l]:[.42,.47,.22,.15][l];
+    html+='<path d="'+path+'" stroke="'+c+'" fill="none" opacity="'+opacity+'" stroke-width="'+(hot?l<2?2.1:1.65:l<2?1.6:1)+'"/>';
+    if(timer&&!reducedMotion?.matches&&l===stage-1)html+='<circle r="3.5" fill="'+c+'"><animateMotion path="'+path+'" dur="1.2s" repeatCount="indefinite"/></circle>';
+  })));
+  $('#links').innerHTML=html;
+}
+const matrix=(a,n,blue=false)=>'<div class="matrix" style="--n:'+n+'">'+a.map(x=>'<span style="background:'+(blue?rgb([241,241,255],[99,88,221],Math.abs(x)):rgb([236,248,248],[28,151,146],Math.abs(x)))+';color:'+(Math.abs(x)>.5?'white':'#405478')+'">'+Number(x.toFixed(2))+'</span>').join('')+'</div>';
+function explain(){
+  let t,txt,eq,badge='';
+  const box=(name,s)=>'<div><small>'+name+'</small>'+s+'</div>',num=s=>'<div class="scalar">'+s+'</div>';
+  if(!ink.some(Boolean)){
+    t='等待输入';txt='在左侧方格内写下一个数字，或点选下方的样例。';eq='';
+  }else if(stage===0){
+    t='输入图像';txt='每个小格是一个像素。笔画越亮，输入值越接近 1。试着清空画布，写下另一个数字。';
+    eq=box('图像尺寸',num('16 × 16'))+icon('right')+box('像素总数',num('256'));
+  }else if(stage<=2){
+    let n=stage===1?14:7,k=stage===1?3:2,a=stage===1?ink:res.m.slice(ch*196,(ch+1)*196);
+    const m=(stage===1?res.m:res.p).slice(ch*n*n,(ch+1)*n*n);
+    let pos=cell<0?m.indexOf(Math.max(...m)):cell;
+    let patch=seq(k*k,i=>a[(Math.floor(pos/n)*stage+Math.floor(i/k))*(stage===1?16:14)+pos%n*stage+i%k]);
+    badge='通道 '+(ch+1);
+    if(stage===1){
+      t='卷积层';txt='3 × 3 的卷积核在图像上滑动，逐项相乘后求和，ReLU 将负值置零。点选特征图上的格子，查看橙色区域的计算过程。';
+      eq=box('输入区域',matrix(patch,3,true))+'<span>⊙</span>'+box('卷积核',matrix(filters[ch],3))+'<span>→</span>'+box('求和 + ReLU',num(m[pos].toFixed(2)));
+    }else{
+      t='最大池化';txt='每个 2 × 2 区域只保留最大值，宽和高都减半。对比同一通道的两幅图，看看哪些笔画被保留了。';
+      eq=box('局部激活',matrix(patch,2,true))+icon('right')+box('最大值',num(m[pos].toFixed(2)));
+    }
+  }else if(stage===3){
+    t='全连接层';badge='神经元 '+(unit+1);txt='把四张池化图铺成 196 个数。每个神经元对它们分别加权求和，加上偏置，再用 tanh 得到激活值。';
+    const s=res.p.reduce((sum,x,i)=>sum+W[unit*196+i]*x,0);
+    eq=box('加权和',num(s.toFixed(2)))+' + '+box('偏置',num(b[unit].toFixed(2)))+icon('right')+box('tanh',num(res.h[unit].toFixed(3)));
+  }else{
+    const k=kind??res.pred;
+    t='输出概率';badge='数字 '+k;txt='Softmax 将十个类别的得分转换为总和为 1 的概率。模型选择概率最高的类别，概率高也可能认错。';
+    eq=box('类别得分',num((bias[k]+res.h.reduce((s,v,j)=>s+v*V[k*12+j],0)).toFixed(2)))+icon('right')+box('Softmax',num((res.probs[k]*100).toFixed(2)+'%'))+box('模型预测',num(res.pred));
+  }
+  $('#inspect').innerHTML='<div class="detail"><h2>'+t+(badge?'<span class="tag">'+badge+'</span>':'')+'</h2><p>'+txt+'</p></div><div class="calc">'+eq+'</div>';
+}
+function display(){
+  const blank=!ink.some(Boolean);
+  $('#compact').textContent=blank?'等待输入':'预测数字 '+res.pred+'　'+(res.probs[res.pred]*100).toFixed(1)+'%';
+  ink.forEach((z,i)=>{pen.fillStyle=rgb([25,39,67],[194,182,255],z);pen.fillRect(i%16*30,Math.floor(i/16)*30,30,30);pen.strokeStyle='rgba(135,145,180,.19)';pen.lineWidth=1.5;pen.strokeRect(i%16*30,Math.floor(i/16)*30,30,30)});
+  if(!blank&&stage===1){
+    const channel=res.m.slice(ch*196,(ch+1)*196);
+    const pos=cell<0?channel.indexOf(Math.max(...channel)):cell;
+    const x=pos%14*30,y=Math.floor(pos/14)*30;
+    pen.strokeStyle='#ff912e';pen.lineWidth=5;pen.strokeRect(x+2.5,y+2.5,85,85);
+    pen.fillStyle='#ffa94326';pen.fillRect(x,y,90,90);
+  }
+  $$('.region').forEach((el,i)=>{
+    el.hidden=blank||stage!==2||i!==ch;
+    if(!el.hidden){
+      const channel=res.p.slice(ch*49,(ch+1)*49);
+      const pos=cell<0?channel.indexOf(Math.max(...channel)):cell;
+      el.style.left=pos%7*100/7+'%';el.style.top=Math.floor(pos/7)*100/7+'%';
+    }
+  });
+  $$('.layer').forEach((x,i)=>x.classList.toggle('selected',i===stage));
+  $$('.map').forEach((el,i)=>{
+    let k=i%4,n=i<4?14:7,a=(i<4?res.m:res.p).slice(k*n*n,(k+1)*n*n),sel=!blank&&stage===(i<4?1:2)&&k===ch;
+    el.classList.toggle('sel',sel);
+    el.ariaPressed=String(sel);
+    paintMap(el.firstChild,a,n,i<4?[18,53,66]:[30,46,87],i<4?[84,239,206]:[142,182,255],sel?(cell<0?a.indexOf(Math.max(...a)):cell):-1);
+  });
+  $$('.dot').forEach((el,i)=>{
+    el.classList.toggle('sel',stage===3&&i===unit);
+    el.ariaPressed=String(stage===3&&i===unit);
+    el.style.background=rgb([46,53,95],[168,144,255],(res.h[i]+1)/2);
+    el.title='神经元 '+(i+1)+' · '+res.h[i].toFixed(3);
+  });
+  $$('.prob').forEach((el,i)=>{
+    const v=res.probs[i]*100;
+    el.classList.toggle('high',!blank&&res.pred===i);
+    el.classList.toggle('chosen',kind===i);
+    el.ariaPressed=String(kind===i);
+    el.querySelector('i').style.width=(blank?0:v)+'%';
+    el.querySelector('span').textContent=blank?'—':(v<.05?'<0.1':v.toFixed(1))+'%';
+    el.ariaLabel='数字 '+i+'，概率 '+el.querySelector('span').textContent;
+  });
+  if(blank&&stage===4)kind=null;
+  explain();connect();
+}
+function compute(){
+  res=classify(ink);display();
+}
+function stopTour(){clearInterval(timer);timer=0;$('#tour').innerHTML=icon('play')+'逐层播放'}
+function select(s,i=0,c=-1){
+  stopTour();stage=s;cell=c;kind=null;
+  if(s===1||s===2)ch=i;
+  if(s===3)unit=i;
+  if(s===4)kind=i;
+  display();
+}
+function choose(k){
+  stopTour();ink=k===null?new Float32Array(256):sample(k);kind=null;stage=k===null?0:1;ch=0;cell=-1;unit=0;
+  $$('#samples button').forEach(x=>x.classList.toggle('chosen',x.textContent===String(k)));
+  compute();
+}
+function setupCNN(){
+  [1,3,7,8,null].forEach(k=>{
+    let el=document.createElement('button');el.innerHTML=k===null?icon('erase'):k;el.title=k===null?'清空画布':'试试数字 '+k;el.onclick=()=>choose(k);$('#samples').append(el);
+  });
+  $$('.caption').forEach((el,i)=>el.onclick=()=>select(i,i===4?res.pred:0));
+  ['conv','pool','dense','out'].forEach((name,l)=>{
+    for(let i=0;i<[4,4,12,10][l];i++){
+      let el=document.createElement('button');el.className=['map','map','dot','prob'][l];
+      el.ariaLabel=['卷积通道','池化通道','神经元','数字'][l]+(l===3?i:i+1);
+      el.onclick=()=>select(l+1,i);
+      if(l<2){
+        let n=l?7:14;
+        el.innerHTML='<canvas width="'+n+'" height="'+n+'"></canvas>'+(l?'':'<span class="region" hidden></span>');
+        function point(e){
+          if(timer&&e.type==='pointermove')return;
+          let q=el.getBoundingClientRect(),g=v=>Math.min(n-1,Math.floor(clamp(v)*n));
+          let v=g((e.clientX-q.left)/q.width)+n*g((e.clientY-q.top)/q.height);
+          if(e.type==='pointermove'&&e.pointerType==='touch')return;
+          if(ch!==i||stage!==l+1||v!==cell)select(l+1,i,v);
+        }
+        el.onpointermove=point;el.onclick=e=>e.detail?point(e):select(l+1,i);
+      }
+      if(l===3)el.innerHTML='<b>'+i+'</b><div class="track"><i></i></div><span></span>';
+      $('#'+name).append(el);
+    }
+  });
+  let last;
+  function draw(e){
+    const r=digit.getBoundingClientRect(),x=16*(e.clientX-r.left)/r.width,y=16*(e.clientY-r.top)/r.height;
+    stroke(ink,...(last||[x,y]),x,y,1.05);last=[x,y];compute();
+  }
+  digit.onpointerdown=e=>{
+    stopTour();kind=null;stage=0;cell=-1;last=null;digit.setPointerCapture(e.pointerId);
+    if(document.querySelector('#samples .chosen'))ink.fill(0);
+    $$('#samples button').forEach(x=>x.classList.remove('chosen'));draw(e);
+  };
+  digit.onpointermove=e=>{if(digit.hasPointerCapture(e.pointerId))draw(e)};
+  $('#reset').onclick=()=>{choose(7);$('#scroller').scrollLeft=0};
+  $('#tour').onclick=()=>{
+    if(timer){stopTour();display();return}
+    if(!ink.some(Boolean))choose(7);
+    stage=0;kind=null;cell=-1;$('#tour').innerHTML=icon('pause')+'暂停播放';
+    function show(){
+      display();const s=$('#scroller'),layer=$$('.layer')[stage];
+      s.scrollTo({left:layer.offsetLeft+layer.offsetWidth/2-s.clientWidth/2,behavior:reducedMotion?.matches?'instant':'smooth'});
+    }
+    timer=setInterval(()=>{if(stage===4){stopTour();display()}else{stage++;show()}},2100);
+    show();
+  };
+  prepare();choose(7);new ResizeObserver(connect).observe($('.flow'));
+}
+
+let shape=[4,3],data,model,index=0,fn='Tanh',epoch=0,historyLoss=[],playing=false,brush=1;
+function dataset(id){
+  let rand=random(911),d=()=>rand()-.5;
+  return seq(140,i=>{
+    let c=i%2,a=rand()*Math.PI*2,r=(c?.31:.78)+d()*.26;
+    if(id===0)return [Math.cos(a)*r,Math.sin(a)*r,c];
+    if(id===1){let x=i%4<2?1:-1;return [x*(.52+d()*.78),x*(c?1:-1)*(.52+d()*.78),c]}
+    let t=.09+.8*rand(),angle=5.7*t+Math.PI*c;
+    return [t*Math.cos(angle)+d()*.1,t*Math.sin(angle)+d()*.1,c];
+  });
+}
+function network(widths,seed){
+  const rnd=random(seed);
+  return widths.slice(1).map((n,l)=>{
+    const m=widths[l],length=n*(m+1);
+    return {m,n,w:Float64Array.from({length},(_,i)=>(rnd()-.5)*(i%(m+1)===m?.6:Math.sqrt(24/(m+n)))),grad:new Float64Array(length),a:new Float64Array(n),g:new Float64Array(n)};
+  });
+}
+const xy=new Float64Array(2);
+function forward(x,y){
+  xy[0]=x;xy[1]=y;let src=xy;
+  for(let l=0;l<model.length;l++){
+    let {m,n,w,a}=model[l];
+    for(let i=0;i<n;i++){
+      const offset=i*(m+1);let v=w[offset+m];
+      for(let j=0;j<m;j++)v+=src[j]*w[offset+j];
+      a[i]= l===model.length-1?1/(1+Math.exp(-v)):fn==='Tanh'?Math.tanh(v):fn==='ReLU'?Math.max(0,v):v;
+    }
+    src=a;
+  }
+  return src[0];
+}
+function update(rate){
+  for(let layer of model)layer.grad.fill(0);
+  for(const [x,y,t] of data){
+    const out=forward(x,y);
+    model[model.length-1].g[0]=out-t;
+    for(let l=model.length-1;l>=0;l--){
+      const {m,n,w,grad,a,g}=model[l],src=l?model[l-1].a:xy;
+      if(l)model[l-1].g.fill(0);
+      for(let i=0;i<n;i++){
+        let delta=g[i],offset=i*(m+1);
+        if(l<model.length-1)delta*=fn==='Tanh'?1-a[i]*a[i]:fn==='ReLU'?Number(a[i]>0):1;
+        grad[offset+m]+=delta;
+        for(let j=0;j<m;j++){
+          grad[offset+j]+=src[j]*delta;
+          if(l)model[l-1].g[j]+=w[offset+j]*delta;
+        }
+      }
+    }
+  }
+  for(let {grad,w} of model)for(let j=0;j<w.length;j++)w[j]-=rate*Math.max(-1,Math.min(1,grad[j]/data.length));
+  epoch++;
+}
+function measures(){
+  let right=0,loss=0;
+  for(let [x,y,t] of data){
+    let p=forward(x,y);right+=Number((p>.5)===Boolean(t));loss-=Math.log(Math.max(1e-10,t?p:1-p));
+  }
+  return [right/data.length,loss/data.length];
+}
+
+const graph=$('#net'),field=$('#result'),boundary=document.createElement('canvas');
+boundary.width=boundary.height=100;
+function dots(canvas,points,mini=false){
+  let g=canvas.getContext('2d'),size=canvas.width;
+  for(let [x,y,t] of points){
+    g.beginPath();g.arc((x+1)*size/2,(1-y)*size/2,mini?1.85:7.6,0,Math.PI*2);
+    g.fillStyle=t?'#6042c8':'#ea822d';g.fill();if(!mini){g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+  }
+}
+function colorPixel(buf,i,v){
+  let warm=v<0,t=Math.min(1,Math.abs(v)),j=i*4;
+  buf[j]=250-t*(warm?2:122);buf[j+1]=250-t*(warm?74:143);buf[j+2]=252-t*(warm?140:14);buf[j+3]=255;
+}
+function chart(){
+  if($('#train').hidden)return;
+  let wires='',base=$('#wires').getBoundingClientRect();
+  let cols=$$('.col').map(el=>[...el.querySelectorAll('canvas')].map(c=>{const r=c.getBoundingClientRect();return [r.left-base.left,r.top-base.top+r.height/2,r.right-base.left]}));
+  model.forEach(({w,m},l)=>cols[l+1].forEach(([x,y],i)=>cols[l].forEach(([,v,u],j)=>{
+    const z=w[i*(m+1)+j],q=Math.min(1,Math.abs(z)*.55),mid=(u+x)/2;
+    wires+='<path d="M'+u+' '+v+'C'+mid+' '+v+' '+mid+' '+y+' '+x+' '+y+'" stroke="'+(z>0?'#7861d9':'#ed963c')+'" stroke-width="'+(.9+3.2*q)+'" opacity="'+(.26+.61*q)+'" fill="none"/>';
+  })));
+  $('#wires').innerHTML=wires;
+}
+function renderTrain(){
+  const [acc,loss]=measures();
+  $('#acc').textContent=(acc*100).toFixed(1)+'%';$('#loss').textContent=loss.toFixed(4);$('#epoch').textContent=String(epoch).padStart(5,'0');
+  let cc=$('#curve').getContext('2d');
+  cc.clearRect(0,0,190,76);cc.strokeStyle='#7160de';cc.lineWidth=3;cc.beginPath();
+  let high=Math.max(1,...historyLoss);
+  historyLoss.forEach((x,i)=>cc.lineTo(3+184*i/Math.max(1,historyLoss.length-1),72-x*68/high));cc.stroke();
+  const maps=$$('.col canvas').map(c=>[c.getContext('2d'),new ImageData(36,36)]);
+  let inputs=[xy,...model.map(l=>l.a)];
+  for(let i=0;i<1296;i++){
+    forward((i%36)/17.5-1,1-Math.floor(i/36)/17.5);
+    let j=0;
+    for(const a of inputs)for(const z of a){
+      colorPixel(maps[j][1].data,i,j===maps.length-1?2*z-1:z);j++;
+    }
+  }
+  maps.forEach(([g,img])=>g.putImageData(img,0,0));chart();
+  const pic=new ImageData(100,100);
+  for(let i=0;i<10000;i++)colorPixel(pic.data,i,1.35*(forward(i%100/49.5-1,1-Math.floor(i/100)/49.5)-.5));
+  boundary.getContext('2d').putImageData(pic,0,0);
+  const ctx=field.getContext('2d');ctx.drawImage(boundary,0,0,600,600);ctx.strokeStyle='#69608223';ctx.lineWidth=1;
+  for(let i=60;i<600;i+=60){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,600);ctx.moveTo(0,i);ctx.lineTo(600,i);ctx.stroke()}
+  dots(field,data);
+}
+function halt(){
+  clearInterval(playing);playing=false;$('#run').innerHTML=icon('play')+'开始训练';
+}
+function advance(count){
+  const rate=Number($('#lr').value);
+  for(let i=0;i<count;i++){
+    update(rate);historyLoss.push(measures()[1]);if(historyLoss.length>600)historyLoss.shift();
+  }
+  renderTrain();
+}
+function initTrain(warmup=0){
+  halt();epoch=0;fn=$('#act').value;
+  model=network([2,...shape,1],131);historyLoss=[measures()[1]];
+  $('#columns').innerHTML='';
+  [2,...shape,1].forEach((n,l)=>{
+    let col=document.createElement('div');col.className='col';
+    let label=!l?'输入':l>shape.length?'输出':'隐藏层 '+l;
+    col.innerHTML='<div>'+label+'</div><div>'+seq(n,i=>'<canvas width="36" height="36" title="'+label+' · '+(i+1)+'"></canvas>').join('')+'</div>';
+    if(l&&l<=shape.length){
+      let c=document.createElement('div');c.className='flex';
+      c.innerHTML='<button aria-label="'+label+'减少神经元">−</button><b class="mono">'+n+'</b><button aria-label="'+label+'增加神经元">+</button>';
+      c.firstChild.disabled=n===1;c.lastChild.disabled=n===5;
+      c.firstChild.onclick=()=>{shape[l-1]--;initTrain()};c.lastChild.onclick=()=>{shape[l-1]++;initTrain()};
+      col.append(c);
+    }
+    $('#columns').append(col);
+  });
+  $('#more').disabled=shape.length===3;$('#less').disabled=!shape.length;
+  $('#param').textContent=model.reduce((sum,l)=>sum+l.w.length,0)+' 个参数 · '+data.length+' 个样本';
+  advance(warmup);
+}
+function setupTrain(){
+  ['同心圆','异或','双螺旋'].forEach((s,i)=>{
+    const el=document.createElement('button');el.innerHTML='<canvas width="60" height="60"></canvas>'+s;
+    dots(el.firstChild,dataset(i),true);$('#sets').append(el);
+    el.onclick=()=>{index=i;$$('#sets button').forEach((x,j)=>x.classList.toggle('chosen',i===j));data=dataset(i);initTrain()};
+  });
+  $('#sets button').classList.add('chosen');
+  $('#again').onclick=()=>{data=dataset(index);initTrain()};
+  $('#act').onchange=()=>initTrain();
+  $('#more').onclick=()=>{if(shape.length<3){shape.push(3);initTrain()}};
+  $('#less').onclick=()=>{shape.pop();initTrain()};
+  $('#run').onclick=()=>{
+    if(playing){halt();return}
+    $('#run').innerHTML=icon('pause')+'暂停训练';
+    playing=setInterval(()=>advance(4),54);
+  };
+  $('#single').onclick=()=>{halt();advance(1)};
+  $('#more').ondragstart=e=>e.dataTransfer.setData('text/plain','ns-layer');
+  graph.ondragover=e=>{if(shape.length<3){e.preventDefault();graph.classList.add('drop')}};
+  graph.ondragleave=e=>{if(!graph.contains(e.relatedTarget))graph.classList.remove('drop')};
+  graph.ondrop=e=>{
+    e.preventDefault();graph.classList.remove('drop');
+    if(shape.length===3||e.dataTransfer.getData('text/plain')!=='ns-layer')return;
+    let i=$$('.col').slice(1,-1).filter(el=>{let r=el.getBoundingClientRect();return r.left+r.width/2<e.clientX}).length;
+    shape.splice(i,0,3);initTrain();
+  };
+  $$('.brush').forEach((el,i)=>el.onclick=()=>{
+    brush=1-i;$$('.brush').forEach((b,j)=>b.classList.toggle('chosen',i===j));
+  });$('.brush').click();
+  field.onclick=e=>{
+    let r=field.getBoundingClientRect();
+    data.push([(e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2,brush]);
+    historyLoss=[measures()[1]];
+    $('#param').textContent=model.reduce((sum,l)=>sum+l.w.length,0)+' 个参数 · '+data.length+' 个样本';
+    renderTrain();
+  };
+  data=dataset(index);initTrain(125);new ResizeObserver(chart).observe(graph);
+}
+
+const colors=[
+  ['111439','372887','7654ed','f989b9','ffc587','fff6d0','6cdddc','2374be','111439'],
+  ['081d36','075064','079592','85e9ca','e2ffbc','4fd6ca','065375','081d36'],
+  ['291029','941248','fe4e45','ffb154','fff6d5','fd9856','d52742','291029'],
+  ['080b1e','313556','6669a0','fff5e7','eef4ff','9baee0','3a4376','080b1e']
+];
+let palette=0,raf=0,artTimer=0;
+function gradient(){
+  let a=colors[palette].map(s=>s.match(/../g).map(h=>parseInt(h,16)));
+  return seq(1024,i=>{let f=i/1024*(a.length-1),j=Math.floor(f);return mix(a[j],a[j+1],f-j)});
+}
+const printCanvas=$('#print');
+function paint(width=1200){
+  const seed=$('#seed').valueAsNumber||0,f=+$('#freq').value,ph=+$('#phase').value;
+  $('#freqV').textContent=f.toFixed(2);$('#phaseV').textContent=ph.toFixed(2);
+  const height=width*5/8;
+  printCanvas.width=width;printCanvas.height=height;
+  const ctx=printCanvas.getContext('2d'),img=ctx.createImageData(width,height),buf=img.data,pal=gradient();
+  const fn=$('#nonlin').value==='Sin'?Math.sin:Math.tanh;
+  const [a,b,c]=network([3,8,4,1],seed);
+  const z=a.a,h=b.a;
+  function value(x,y){
+    const r=Math.sqrt(x*x+y*y);
+    for(let j=0;j<8;j++){
+      let k=j*4;
+      z[j]=fn(2*f*(a.w[k]*x+a.w[k+1]*y+a.w[k+2]*r)+ph*(j%3-1)+a.w[k+3]*5);
+    }
+    let t=c.w[4];
+    for(let j=0;j<4;j++){
+      let k=j*9,q=b.w[k+8];
+      for(let i=0;i<8;i++)q+=z[i]*b.w[k+i];
+      h[j]=fn(q*1.4+ph*.4);
+      t+=h[j]*c.w[j];
+    }
+    return t;
+  }
+  let offset=0;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const t=.67*value((x*2-width)/height,1-y*2/height);
+    const rgb=pal[Math.floor((t-Math.floor(t))*1024)];
+    buf[offset++]=rgb[0];buf[offset++]=rgb[1];buf[offset++]=rgb[2];buf[offset++]=255;
+  }
+  ctx.putImageData(img,0,0);
+  const prev=seq(4,()=>new ImageData(70,70));
+  for(let i=0;i<4900;i++){
+    value((i%70/35-1)*1.6,1-Math.floor(i/70)/35);
+    for(let j=0;j<4;j++)colorPixel(prev[j].data,i,h[j]);
+  }
+  $$('#layers canvas').forEach((el,i)=>el.getContext('2d').putImageData(prev[i],0,0));
+}
+function renderArt(low=false){
+  cancelAnimationFrame(raf);clearTimeout(artTimer);
+  raf=requestAnimationFrame(()=>{paint(low?360:1200);if(low)artTimer=setTimeout(()=>paint(),170)});
+}
+function setupArt(){
+  colors.forEach((arr,i)=>{
+    let el=document.createElement('button');el.style.background='linear-gradient(110deg,#'+arr.join(',#')+')';
+    el.title=['暮光','潮汐','熔岩','月影'][i];el.ariaLabel=el.title;
+    el.onclick=()=>{palette=i;$$('#palette button').forEach((b,j)=>b.classList.toggle('chosen',i===j));renderArt()};
+    $('#palette').append(el);
+  });
+  $('#palette button').classList.add('chosen');
+  $('#layers').innerHTML=seq(4,i=>'<canvas width="70" height="70" title="隐藏单元 '+(i+1)+'"></canvas>').join('');
+  $$('.controls input,.controls select').forEach(el=>el.oninput=()=>renderArt(true));
+  $('#seed').onchange=()=>{$('#seed').value=Math.round(clamp((+$('#seed').value||0)/99999)*99999);renderArt()};
+  $('#random').onclick=()=>{$('#seed').value=Math.floor(Math.random()*100000);renderArt()};
+  $('#restore').onclick=()=>{$('#seed').value=137;$('#freq').value=2.1;$('#phase').value=1.1;$('#nonlin').value='Sin';$('#palette button').click()};
+  $('#download').onclick=()=>{
+    if(printCanvas.width<1200||raf)paint();
+    const a=document.createElement('a');a.download='tensorarium-'+$('#seed').value+'.png';a.href=printCanvas.toDataURL('image/png');a.click();
+  };
+  let start;
+  printCanvas.onpointerdown=e=>{printCanvas.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,+$('#phase').value,+$('#freq').value]};
+  printCanvas.onpointermove=e=>{
+    if(!printCanvas.hasPointerCapture(e.pointerId))return;
+    $('#phase').value=start[2]+(e.clientX-start[0])*.012;$('#freq').value=start[3]-(e.clientY-start[1])*.012;renderArt(true);
+  };
+}
+
+const sections=['explore','train','art'];
+const notes=['四个固定卷积核 · 分类层用合成笔迹训练，自由书写可能识别有误。','点击决策边界图添加样本。拖入隐藏层或点击加减号修改结构，修改结构会重新初始化权重。','输入为横坐标、纵坐标和到中心的距离。随机权重决定图案，调色板把输出映射为颜色。'];
+const guides=[
+  ['先点数字样例，或点击橡皮擦清空画布，用鼠标或手指写下 0 到 9。','点击「逐层播放」跟随一次前向计算。移动到卷积或池化图上的某个格子，查看它的来源。紫色圆点越亮，对应的激活值越接近 1。','这个小网络使用四个固定卷积核和两个可训练的全连接层，打开时用合成数字训练。示例用于观察计算过程。'],
+  ['首次打开时已训练 125 轮。点击「重置」回到第 0 轮，再点「单步」或「开始训练」。损失曲线显示最近 600 轮。','用加减号修改神经元数量，或把「＋ 隐藏层」拖进网络。每层最多 5 个神经元，最多 3 个隐藏层。更改结构、激活函数或数据集会重新初始化权重。','选择紫色或橙色画笔，在决策边界图上点击来添加样本。小方块展示各神经元在整张平面上的响应，连线粗细表示权重绝对值。'],
+  ['在图中横向拖动改变相位，纵向拖动改变空间频率。换一个种子，相当于重设网络的权重。','右下四张小图是第二个隐藏层的各个神经元对坐标的响应。它们的加权和经过周期调色，得到左侧的图案。','使用「保存 PNG」将当前图案以 1200 × 750 的尺寸保存到本地。']
+];
+let current=-1;
+function route(){
+  const n=Math.max(0,sections.indexOf(location.hash.slice(1)));
+  if(n===current)return;
+  current=n;stopTour();halt();
+  sections.forEach((id,i)=>{$('#'+id).hidden=i!==n});
+  $$('nav a').forEach((el,i)=>{if(i===n)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+  document.body.classList.toggle('dark',n===2);
+  $('#note').textContent=notes[n];$('#page').textContent='0'+(n+1)+' / 03';
+  $('#how').innerHTML=guides[n].map(s=>'<p>'+s+'</p>').join('');
+  document.title=$$('nav a')[n].textContent+' · Tensorarium';
+  if(n===0)display();if(n===1)renderTrain();if(n===2)renderArt();
+  window.scrollTo(0,0);
+}
+$('#help').onclick=()=>$('#guide').showModal();
+setupCNN();setupTrain();setupArt();route();window.addEventListener('hashchange',route);
+</script></body></html>
