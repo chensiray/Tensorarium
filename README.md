@@ -2,7 +2,9 @@
 
 [官网 Tensorarium.com](https://tensorarium.com/)
 
-一个可以动手探索神经网络内部计算的浏览器实验室。当前正式工程处于 Phase 0，提供单通道卷积实验。选择卷积核，点击输出格查看源窗口和九项乘加结果。坐标从 0 开始，顺序为行、列。
+一个可以动手探索神经网络内部计算的浏览器实验室。第一版以积木工坊为首页。拖放算子、封装模块，或切换到神经网络视图调整隐藏层，观察权重矩阵和样本输出如何变化。实验状态保留在当前页面，刷新后重置。
+
+实验目录还提供卷积、空间变换和信号探针。可直接打开 [积木工坊](block-lab/index.html) 和 [交互实验](interaction-lab/index.html) 的离线版本。
 
 [项目目标](PROJECT_GOALS.md) · [技术选型](docs/decisions/0001-platform.md) · [系统架构](docs/architecture.md) · [开发路线](docs/roadmap.md)
 

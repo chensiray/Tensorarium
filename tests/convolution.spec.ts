@@ -4,11 +4,11 @@ test('worker computes the selected window and language preserves the experiment'
 }, info) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('./')
+  await page.goto('./convolution.html')
   await expect(page).toHaveTitle(/\| Tensorarium$/)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://tensorarium.com/',
+    'https://tensorarium.com/convolution',
   )
   const value = page.locator('output')
   await expect(value).toHaveText('2')

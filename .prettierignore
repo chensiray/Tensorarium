@@ -4,3 +4,4 @@ prototypes/
 dist/
 playwright-report/
 test-results/
+.impeccable/hook.cache.json

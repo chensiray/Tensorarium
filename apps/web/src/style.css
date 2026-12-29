@@ -21,6 +21,7 @@
   margin: auto;
 }
 header {
+  color-scheme: light;
   background: white;
   border-bottom: 1px solid var(--line);
 }

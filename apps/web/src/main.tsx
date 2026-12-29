@@ -103,33 +103,7 @@ function App() {
       <header>
         <div className="wrap flex items-center justify-between">
           <div className="brand flex items-center gap-2">
-            <svg
-              aria-hidden="true"
-              width="38"
-              height="38"
-              viewBox="0 0 40 40"
-              fill="none"
-              strokeWidth="3.5"
-            >
-              <ellipse
-                cx="20"
-                cy="20"
-                rx="9"
-                ry="18"
-                transform="rotate(44 20 20)"
-                stroke="#604fe5"
-              />
-              <ellipse
-                cx="20"
-                cy="20"
-                rx="9"
-                ry="18"
-                transform="rotate(-44 20 20)"
-                stroke="#0baa9e"
-              />
-              <circle cx="20" cy="20" r="4" fill="#604fe5" />
-              <circle cx="32" cy="8" r="4" fill="#604fe5" />
-            </svg>
+            <img src="./favicon.svg" width="38" height="38" alt="" />
             Tensorarium
           </div>
           <button className="language" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>

@@ -1,0 +1,2113 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tensorarium · 积木工坊</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <style>
+    :root {
+      --blue: #1538d7;
+      --ink: #10162b;
+      --line: #dce2ed;
+      --muted: #52617a;
+      --soft: #edf2ff;
+      --paper: #f5f7fc;
+      --mono: Consolas, 'SFMono-Regular', monospace;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font:
+        15px/1.5 'Segoe UI',
+        'Microsoft Yahei',
+        sans-serif;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    a {
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        background 0.16s,
+        color 0.16s,
+        border-color 0.16s;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 36px;
+    }
+    button:hover:not(:disabled),
+    a:hover {
+      background: var(--soft);
+      color: var(--blue);
+      border-color: #adbefc;
+    }
+    button:active:not(:disabled) {
+      opacity: 0.72;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.44;
+    }
+    :focus-visible {
+      outline: 3px solid #5075ec;
+      outline-offset: 2px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.4;
+      letter-spacing: -0.55px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    p,
+    #hint,
+    small {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    small {
+      font-weight: 400;
+      font-size: 13px;
+      display: block;
+    }
+    header,
+    .line,
+    .bar,
+    .row,
+    footer,
+    nav,
+    #samples,
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    .bar,
+    .row,
+    footer,
+    #samples {
+      justify-content: space-between;
+    }
+    header {
+      background: white;
+      height: 68px;
+      padding: 0 max(3vw, calc((100vw - 1510px) / 2));
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      letter-spacing: -1px;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .brand svg {
+      height: 42px;
+      width: 42px;
+    }
+    header button {
+      border: none;
+      color: #45516a;
+    }
+    header .line {
+      gap: 26px;
+    }
+    header nav {
+      gap: 4px;
+    }
+    .ico {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      pointer-events: none;
+    }
+    main {
+      max-width: 1510px;
+      width: 94%;
+      margin: 0 auto;
+      padding: 20px 0 40px;
+    }
+    #levels {
+      gap: 4px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    #levels button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 8px 17px 13px;
+      position: relative;
+    }
+    #levels .on {
+      color: var(--blue);
+    }
+    #levels .on:after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      height: 3px;
+      left: 10px;
+      right: 10px;
+      background: var(--blue);
+      border-radius: 3px;
+    }
+    #levels:before {
+      content: '神经网络入门';
+      font-weight: 700;
+      margin-right: 15px;
+      padding-right: 19px;
+      border-right: 1px solid #cbd4e2;
+      margin-bottom: 6px;
+    }
+    #mission {
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    #goal {
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .primary,
+    #test,
+    #addLayer {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+    .primary:hover:not(:disabled),
+    #test:hover,
+    #addLayer:hover {
+      background: #102bb0;
+      color: white;
+    }
+    #test {
+      padding-inline: 20px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 215px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid #d2dbea;
+      border-radius: 14px;
+      background: white;
+    }
+    aside {
+      position: relative;
+      border-right: 1px solid var(--line);
+    }
+    #kit {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+      padding: 18px 14px;
+    }
+    #kit h2 {
+      font-size: 19px;
+      margin: 0 0 14px;
+    }
+    #kit h2:nth-of-type(2),
+    #structure + div {
+      margin-top: 21px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    #kit p {
+      font-size: 13px;
+    }
+    [data-tool],
+    #ghost {
+      display: flex;
+      justify-content: start;
+      gap: 12px;
+      padding: 9px;
+      width: 100%;
+      text-align: left;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      margin-bottom: 7px;
+      border-color: transparent;
+    }
+    [data-tool]:after {
+      content: '';
+      width: 10px;
+      height: 16px;
+      margin-left: auto;
+      background: radial-gradient(#8e9bb4 1.35px, transparent 1.5px) center/5px 5px;
+    }
+    [data-tool] b {
+      display: block;
+      max-width: 95px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    i {
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--c);
+      border-radius: 9px;
+      width: 39px;
+      height: 39px;
+      font: 700 21px var(--mono);
+      flex: none;
+    }
+    #ghost {
+      position: fixed;
+      z-index: 10;
+      background: white;
+      border-radius: 10px;
+      border: 2px solid var(--blue);
+      width: 152px;
+      pointer-events: none;
+      transform: translate(-50%, -110%);
+    }
+    #structure .layer {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+    #structure .row button {
+      min-width: 37px;
+      font-size: 17px;
+      padding: 4px;
+    }
+    #structure [data-change='remove'] {
+      border: none;
+      color: #964528;
+    }
+    #addLayer {
+      width: 100%;
+      margin: 8px 0 14px;
+    }
+    .key {
+      font-size: 13px;
+      padding: 5px 0;
+    }
+    article {
+      min-width: 0;
+    }
+    .bar,
+    footer {
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      min-height: 59px;
+    }
+    .bar {
+      border-bottom: 1px solid var(--line);
+    }
+    #views {
+      gap: 3px;
+      background: #eff2f8;
+      padding: 3px;
+      border-radius: 9px;
+    }
+    #views button,
+    #crumb button,
+    .zoom button {
+      color: var(--muted);
+      border: none;
+      background: transparent;
+    }
+    #views .active {
+      color: var(--blue);
+      background: white;
+      box-shadow: 0 1px 3px #0001;
+    }
+    #crumb {
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    #crumb button {
+      padding: 4px 6px;
+    }
+    .zoom {
+      gap: 1px;
+    }
+    .zoom button {
+      font: 600 16px var(--mono);
+      min-width: 36px;
+      padding: 6px;
+    }
+    #scale {
+      font-size: 14px;
+      min-width: 60px;
+    }
+    #viewport {
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      height: clamp(335px, 43vh, 590px);
+      background-color: #f9fbff;
+      background-image: radial-gradient(#cdd8eb 0.9px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    #scene {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    #scene text {
+      text-anchor: middle;
+      pointer-events: none;
+      fill: #172442;
+      font:
+        600 15px 'Segoe UI',
+        'Microsoft Yahei',
+        sans-serif;
+    }
+    #scene .mono {
+      font: 600 15px var(--mono);
+    }
+    #scene .sub {
+      font:
+        13px 'Microsoft Yahei',
+        sans-serif;
+      fill: #516580;
+    }
+    [data-node],
+    [data-cell] {
+      cursor: grab;
+      touch-action: none;
+    }
+    [data-neuron],
+    [data-slot],
+    [data-open] {
+      cursor: pointer;
+    }
+    [data-slot]:hover circle,
+    [data-node]:hover .face,
+    [data-open]:hover rect,
+    [data-neuron]:hover circle,
+    [data-cell]:hover rect {
+      stroke: var(--blue);
+      stroke-width: 2.5;
+    }
+    #readout:not(:empty) {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: #f3f6fe;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+    #readout b {
+      color: #283b6e;
+    }
+    code,
+    [data-jump] {
+      font: 600 14px var(--mono);
+      overflow-wrap: anywhere;
+    }
+    [data-jump] {
+      color: var(--blue);
+      padding: 5px 12px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+    }
+    #hint {
+      font-size: 13px;
+      flex: 1;
+      min-width: 200px;
+    }
+    #actions {
+      flex-wrap: wrap;
+    }
+    #msg:not(:empty) {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 0 12px;
+      color: #1438ab;
+    }
+    #samples {
+      margin: 20px 0 10px;
+    }
+    #samples h2 {
+      font-size: 19px;
+    }
+    #score {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    #checks {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #checks button,
+    .columns {
+      width: 100%;
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr repeat(3, 1.4fr) 1fr;
+      text-align: left;
+      gap: 8px;
+      padding: 10px 22px;
+    }
+    .columns {
+      font-size: 13px;
+      color: var(--muted);
+      background: #f9faff;
+    }
+    #checks button {
+      border: 0;
+      border-top: 1px solid #e7ebf3;
+      border-radius: 0;
+      font-weight: 500;
+    }
+    #checks .active {
+      background: var(--soft);
+      box-shadow: inset 4px 0 var(--blue);
+      color: #1434b6;
+    }
+    #checks .pass {
+      color: #087254;
+    }
+    #checks .fail {
+      color: #a34219;
+    }
+    dialog {
+      padding: 24px;
+      border: none;
+      border-radius: 16px;
+      color: var(--ink);
+      width: min(490px, 94%);
+      max-height: 88dvh;
+    }
+    dialog::backdrop {
+      background: #10162b55;
+    }
+    dialog p {
+      margin: 10px 0;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #adbfce;
+      border-radius: 7px;
+      margin: 15px 0;
+    }
+    #catalog h3 {
+      margin: 20px 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    #catalog a,
+    #catalog [data-page] {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 13px 8px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+      border-radius: 0;
+      color: var(--ink);
+    }
+    #catalog a:after,
+    #catalog [data-page]:after {
+      content: '›';
+      color: var(--blue);
+      font-size: 20px;
+    }
+    #help p {
+      margin-block: 16px;
+    }
+    @media (max-width: 1060px) {
+      #crumb:has(button:only-child) {
+        display: none;
+      }
+      section {
+        grid-template-columns: 195px minmax(0, 1fr);
+      }
+      #mission {
+        align-items: start;
+      }
+      .bar {
+        gap: 4px;
+      }
+    }
+    @media (max-width: 820px) {
+      main {
+        padding-top: 12px;
+        width: 96%;
+      }
+      header {
+        height: 60px;
+        padding: 0 2%;
+        gap: 4px;
+      }
+      header .line {
+        gap: 5px;
+      }
+      .brand {
+        font-size: 19px;
+        gap: 5px;
+      }
+      .brand svg {
+        width: 34px;
+      }
+      header button {
+        padding: 7px;
+      }
+      #levels:before {
+        display: none;
+      }
+      #levels {
+        margin-bottom: 14px;
+        gap: 0;
+        justify-content: space-around;
+      }
+      #levels button {
+        padding: 9px 8px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      #mission {
+        padding: 0 6px;
+        margin-bottom: 12px;
+      }
+      section {
+        display: block;
+      }
+      aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      #kit {
+        position: static;
+        display: flex;
+        align-items: center;
+        overflow: auto;
+        gap: 8px;
+        padding: 8px;
+      }
+      #kit h2,
+      #kit p,
+      #structure + div,
+      [data-tool]:after {
+        display: none;
+      }
+      [data-tool] {
+        width: auto;
+        flex: none;
+        margin: 0;
+        padding: 4px;
+        gap: 6px;
+      }
+      #structure {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #structure .layer {
+        border: none;
+        min-width: 128px;
+        padding: 0;
+      }
+      #addLayer {
+        white-space: nowrap;
+        margin: 0;
+      }
+      button,
+      #structure .row button {
+        min-height: 44px;
+      }
+      #structure .row button {
+        min-width: 44px;
+      }
+      .zoom button {
+        min-width: 38px;
+      }
+      #scale {
+        min-width: 47px;
+      }
+      .bar,
+      footer {
+        padding: 7px 8px;
+      }
+      #views button {
+        padding: 5px 8px;
+        font-size: 13px;
+      }
+      #viewport {
+        height: clamp(255px, 40dvh, 390px);
+      }
+      #checks button,
+      .columns {
+        padding: 10px 8px;
+        gap: 4px;
+        font-size: 12px;
+        grid-template-columns: 0.9fr 1fr 1fr 1fr 0.86fr;
+      }
+      #checks code {
+        font-size: 12px;
+      }
+      #readout:not(:empty) {
+        padding: 8px;
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 560px) {
+      #views svg,
+      #guide span {
+        display: none;
+      }
+      #guide {
+        width: 40px;
+      }
+      header nav {
+        gap: 0;
+      }
+      #mission nav {
+        width: 100%;
+        gap: 6px;
+      }
+      #mission nav button {
+        padding-inline: 9px;
+      }
+      #test {
+        margin-left: auto;
+      }
+      #actions {
+        width: 100%;
+        justify-content: end;
+      }
+      #hint {
+        font-size: 12px;
+      }
+      #checks button,
+      .columns {
+        grid-template-columns: 0.8fr 1fr 1fr 1fr 0.9fr;
+      }
+      #checks code {
+        font-weight: 500;
+        letter-spacing: -0.6px;
+      }
+      #kit small {
+        display: none;
+      }
+      #kit [data-tool] {
+        flex-direction: column;
+        font-size: 12px;
+        min-width: 72px;
+        touch-action: pan-x;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g transform="scale(.64)">
+          <path fill="#10162b" fill-rule="evenodd" d="M4 15H24V23H12V77H24V85H4Z" />
+          <g transform="translate(100 0) scale(-1 1)">
+            <path fill="#10162b" fill-rule="evenodd" d="M4 15H24V23H12V77H24V85H4Z" />
+          </g>
+          <path
+            fill="#1538d7"
+            fill-rule="evenodd"
+            d="M15 50Q50 13 85 50Q50 87 15 50ZM37.4 50a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0Z"
+          />
+          <rect x="44" y="44" width="12" height="12" rx="0" fill="#10162b" />
+        </g></svg
+      >Tensorarium
+    </div>
+    <nav>
+      <button id="browse">
+        <svg
+          class="ico"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z" /></svg
+        >实验目录</button
+      ><button id="guide" aria-label="操作指南">
+        <svg
+          class="ico"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14 M12 17v.1"
+          /></svg
+        ><span>操作指南</span>
+      </button>
+    </nav>
+  </header>
+  <dialog id="catalog">
+    <div class="row">
+      <h2>实验目录</h2>
+      <button data-close aria-label="关闭目录">×</button>
+    </div>
+    <div id="shelf"></div>
+  </dialog>
+  <dialog id="help">
+    <div class="row">
+      <h2>操作指南</h2>
+      <button data-close aria-label="关闭指南">×</button>
+    </div>
+    <p>
+      <b>搭建网络</b><br />把左侧积木拖到画布的加号位置。也可以先点加号，再点积木。按住 Shift
+      连选相邻积木，用「封装所选」保存模块。
+    </p>
+    <p>
+      <b>观察计算</b
+      ><br />滚轮缩放，拖动空白处平移。点击画布下方的矩阵尺寸可以定位到权重。上下拖动矩阵元素修改数值，点击百分比回到全景。
+    </p>
+    <p>
+      <b>调整网络</b
+      ><br />切换到神经网络视图，添加隐藏层并调整宽度。点击神经元查看算式，切换样本对比结果。
+    </p>
+    <p>当前实验只保存在本页，刷新后重置。Ctrl + Z 可撤销修改。</p>
+  </dialog>
+  <main>
+    <nav id="levels" aria-label="入门章节">
+      <button>01　搭建</button><button>02　复用</button><button>自由搭建</button>
+    </nav>
+    <div id="mission" class="row">
+      <div>
+        <h1>搭出一个全连接层</h1>
+        <p id="goal"></p>
+      </div>
+      <nav>
+        <button id="undo">
+          <svg
+            class="ico"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M9 5 3 11l6 6 M3 11h11q7 0 7 8" /></svg
+          >撤销</button
+        ><button id="reset">
+          <svg
+            class="ico"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 4v6h6 M4 10a8 8 0 1 1 0 5" /></svg
+          >重置</button
+        ><button class="primary" id="test">检查结果</button>
+      </nav>
+    </div>
+    <div id="msg" role="status"></div>
+    <section>
+      <aside><div id="kit"></div></aside>
+      <article>
+        <div class="bar">
+          <nav id="views">
+            <button id="blocks">
+              <svg
+                class="ico"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 4h7v7H3z M14 4h7v7h-7z M8 15h8v6H8z" /></svg
+              >积木视图</button
+            ><button id="neurons">
+              <svg
+                class="ico"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M7 6l10 6L7 18 M7 6v12 M7 4a2 2 0 1 0 .01 0 M7 16a2 2 0 1 0 .01 0 M17 10a2 2 0 1 0 .01 0"
+                /></svg
+              >神经网络视图
+            </button>
+          </nav>
+          <div class="line" id="crumb"></div>
+          <nav class="zoom">
+            <button id="out" title="缩小">−</button><button id="scale" title="缩放至全图"></button
+            ><button id="zoom" title="放大">＋</button>
+          </nav>
+        </div>
+        <div id="viewport"><svg id="scene"></svg></div>
+        <div id="readout"></div>
+        <footer>
+          <span id="hint"></span>
+          <div class="line" id="actions"></div>
+        </footer>
+      </article>
+    </section>
+
+    <div id="samples">
+      <h2>样本对照</h2>
+      <span id="score"></span>
+    </div>
+    <div id="checks"></div>
+  </main>
+  <dialog id="pack">
+    <form>
+      <h2>封装为积木</h2>
+      <p id="summary"></p>
+      <input id="name" aria-label="积木名称" required maxlength="14" />
+      <div class="row">
+        <button type="button" id="cancel">取消</button
+        ><button class="primary">封装并加入工具箱</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      scene = $('#scene'),
+      view = $('#viewport'),
+      copy = structuredClone
+
+    const categories = [
+      {
+        title: '神经网络入门',
+        items: [
+          { name: '搭出一个全连接层', page: 0 },
+          { name: '封装与复用', page: 1 },
+          { name: '自由搭建', page: 2 },
+        ],
+      },
+      {
+        title: '交互实验',
+        items: [
+          /* hosted-experiments */
+          { name: '卷积显微镜', url: '../interaction-lab/index.html#conv' },
+          { name: '空间变换', url: '../interaction-lab/index.html#space' },
+          { name: '信号探针', url: '../interaction-lab/index.html#probe' },
+        ],
+      },
+    ]
+    $('#shelf').innerHTML = categories
+      .map(
+        (c) =>
+          '<h3>' +
+          c.title +
+          '</h3>' +
+          c.items
+            .map((a) =>
+              a.url
+                ? '<a target="_blank" rel="noopener" href="' + a.url + '">' + a.name + '</a>'
+                : '<button data-page="' + a.page + '">' + a.name + '</button>',
+            )
+            .join(''),
+      )
+      .join('')
+    $('#browse').onclick = () => $('#catalog').showModal()
+    $('#guide').onclick = () => $('#help').showModal()
+    document
+      .querySelectorAll('[data-close]')
+      .forEach((b) => (b.onclick = () => b.closest('dialog').close()))
+    $('#shelf').onclick = (e) => {
+      if (e.target.dataset.page !== undefined) {
+        $('#catalog').close()
+        $('#levels').children[+e.target.dataset.page].click()
+      }
+    }
+    const specs = [
+      ['MatMul', '矩阵乘法', '×', '#1538d7', '#e2edff', [1, 1, -1, 1]],
+      ['Add', '加偏置', '+', '#8751c0', '#f0e6ff', [1, -1]],
+      ['ReLU', '负数归零', '⌞', '#008876', '#d6f6ec', []],
+      ['Tanh', '双曲正切', '∿', '#b46716', '#ffefd8', []],
+      ['模块', '自定义', '◇', '#066b83', '#d6f1fa', []],
+    ]
+    const make = (k) => ({ k, v: [...specs[k][5]] }),
+      inputs = [
+        [1, 2],
+        [2, -1],
+        [-2, 1],
+        [0, 0],
+      ],
+      start = () => [[make(0), make(1)], [], []]
+    let graphs = start(),
+      lib = [],
+      level = 0,
+      path = [],
+      sel = [],
+      sample = 1,
+      undo = [],
+      drag = null,
+      slots = [],
+      pending = null
+    const chain = () => path.reduce((a, i) => a[i].kids, graphs[level]),
+      nameOf = (n) => n.name || specs[n.k][0],
+      esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    const num = (n) => String(+n.toFixed(3)),
+      vec = (v) => '[' + v.map(num).join(', ') + ']',
+      target = ([a, b]) => [Math.max(0, a + b + 1), Math.max(0, b - a - 1)]
+    function resize(n, rows, cols) {
+      const prev = n.cols ?? (n.k === 0 ? 2 : 1)
+      if (prev === cols && n.v.length === rows * cols && n.rows === rows) return
+      const old = n.v
+      n.v = Array.from({ length: rows * cols }, (_, i) => {
+        const j = Math.floor(i / cols),
+          k = i % cols
+        if (k < prev && old[j * prev + k] !== undefined) return old[j * prev + k]
+        return n.k === 1 ? 0 : (((j + 1) * 7 + (k + 2) * 13 + j * k * 3) % 5) - 2 || 1
+      })
+      n.rows = rows
+      n.cols = cols
+    }
+    function sync() {
+      const list = flatten(graphs[level]),
+        last = list.findLast((n) => n.k === 0)
+      let width = inputs[0].length
+      for (const n of list) {
+        if (n.k === 0) {
+          resize(n, n === last ? 2 : (n.rows ?? 2), width)
+          width = n.rows
+        } else if (n.k === 1) resize(n, width, 1)
+      }
+    }
+    function step(x, n) {
+      if (n.k === 0)
+        return Array.from({ length: n.rows }, (_, j) =>
+          x.reduce((sum, v, k) => sum + v * n.v[j * n.cols + k], 0),
+        )
+      if (n.k === 1) return x.map((v, i) => v + n.v[i])
+      if (n.k === 2) return x.map((v) => Math.max(0, v))
+      if (n.k === 3) return x.map((v) => Math.tanh(v))
+      return run(n.kids, x)
+    }
+    function parentOf(a, node) {
+      if (a.includes(node)) return a
+      for (const n of a)
+        if (n.kids) {
+          const result = parentOf(n.kids, node)
+          if (result) return result
+        }
+    }
+    function editLayer(action, i) {
+      let a = graphs[level],
+        mats = flatten(a).filter((n) => n.k === 0)
+      const w = mats[i]
+      if (action !== 'add' && (!w || i === mats.length - 1)) return
+      save()
+      if (action === 'add') {
+        if (!mats.length) {
+          a.push(make(0), make(1))
+          mats = [a.at(-2)]
+        }
+        const output = mats.at(-1),
+          p = parentOf(a, output),
+          hidden = make(0)
+        resize(hidden, 4, 2)
+        p.splice(p.indexOf(output), 0, hidden, make(1), make(2))
+        focus = [layersIndex(hidden), 0]
+      } else if (action === 'remove') {
+        const list = flatten(a),
+          idx = list.indexOf(w),
+          remove = [w]
+        let next = idx + 1
+        if (list[next]?.k === 1) remove.push(list[next++])
+        if ([2, 3].includes(list[next]?.k)) remove.push(list[next])
+        for (const n of remove) {
+          const p = parentOf(a, n)
+          p.splice(p.indexOf(n), 1)
+        }
+        focus = [0, 0]
+      } else {
+        resize(w, cap(w.rows + (action === 'more' ? 1 : -1), 1, 8), w.cols)
+        focus = [layersIndex(w), w.rows - 1]
+      }
+      sel = []
+      pending = null
+      camera = null
+      render()
+    }
+    function layersIndex(w) {
+      sync()
+      return layers().findIndex((m) => m.w === w)
+    }
+    function structure() {
+      const mats = flatten(graphs[level]).filter((n) => n.k === 0),
+        hidden = mats.slice(0, -1)
+      if (path.length) return '<p>回到主画布调整隐藏层。</p>'
+      let s = '<div id="structure"><h2>隐藏层 · ' + hidden.length + '</h2>'
+      hidden.forEach((w, i) => {
+        const control = (key, label, t, disabled = false) =>
+          '<button data-change="' +
+          key +
+          '" data-layer="' +
+          i +
+          '" title="' +
+          label +
+          '" aria-label="隐藏层 ' +
+          (i + 1) +
+          ' ' +
+          label +
+          '" ' +
+          (disabled ? 'disabled' : '') +
+          '>' +
+          t +
+          '</button>'
+        s +=
+          '<div class="layer"><div class="row"><b>第 ' +
+          (i + 1) +
+          ' 层</b>' +
+          control('remove', '删除层', '×') +
+          '</div><div class="row">' +
+          control('less', '减少神经元', '−', w.rows <= 1) +
+          '<span>' +
+          w.rows +
+          ' 个</span>' +
+          control('more', '增加神经元', '＋', w.rows >= 8) +
+          '</div></div>'
+      })
+      return (
+        s +
+        '<button id="addLayer" data-change="add">＋ 添加隐藏层</button><p>输入 2 · 输出 2</p></div>'
+      )
+    }
+    function run(arr, x) {
+      return arr.reduce(step, x)
+    }
+    function current() {
+      let arr = graphs[level],
+        x = inputs[sample]
+      for (const i of path) {
+        x = run(arr.slice(0, i), x)
+        arr = arr[i].kids
+      }
+      return x
+    }
+    function save() {
+      undo.push(copy({ graphs, lib, level }))
+      if (undo.length > 60) undo.shift()
+    }
+    function root() {
+      sel = []
+      path = []
+      camera = null
+      pending = null
+      focus = [0, 1]
+    }
+    function say(s) {
+      $('#msg').textContent = s
+    }
+    function kitItem(n, i) {
+      const [, sub, icon, c, bg] = specs[n.k]
+      return (
+        '<button data-tool="' +
+        i +
+        '"><i style="--c:' +
+        c +
+        ';--bg:' +
+        bg +
+        '">' +
+        icon +
+        '</i><span><b>' +
+        esc(nameOf(n)) +
+        '</b><small>' +
+        (n.k === 4 ? n.kids.length + ' 个部件' : sub) +
+        '</small></span></button>'
+      )
+    }
+    function tools() {
+      return [0, 1, 2, 3].map(make).concat(lib)
+    }
+    function kit() {
+      if (network) {
+        $('#kit').innerHTML =
+          structure() +
+          '<div><div class="key" style="color:#2364bd">━━　正权重</div><div class="key" style="color:#c55822">━━　负权重</div><div class="key" style="color:#8450b6">b　　偏置</div><p>选中神经元，调节它的输入权重。</p></div>'
+        return
+      }
+      let list = tools()
+      $('#kit').innerHTML =
+        '<h2>基础积木</h2>' +
+        list.slice(0, 4).map(kitItem).join('') +
+        '<h2>我的模块</h2>' +
+        (lib.length
+          ? lib.map((n, i) => kitItem(n, i + 4)).join('')
+          : '<p>把相邻积木封装起来，就能在下一关复用。</p>')
+    }
+    const txt = (x, y, s, cls = '', style = '') =>
+      '<text x="' +
+      x +
+      '" y="' +
+      y +
+      '" class="' +
+      cls +
+      '" style="' +
+      style +
+      '">' +
+      esc(String(s)) +
+      '</text>'
+    const rect = (x, y, w, h, fill, stroke = 'none', r = 10, extra = '') =>
+      '<rect x="' +
+      x +
+      '" y="' +
+      y +
+      '" width="' +
+      w +
+      '" height="' +
+      h +
+      '" rx="' +
+      r +
+      '" fill="' +
+      fill +
+      '" stroke="' +
+      stroke +
+      '" ' +
+      extra +
+      '/>'
+    const line = (x, y, x2, y2, c, w = 2) =>
+      '<path d="M' +
+      x +
+      ' ' +
+      y +
+      'L' +
+      x2 +
+      ' ' +
+      y2 +
+      '" stroke="' +
+      c +
+      '" stroke-width="' +
+      w +
+      '"/>'
+    function matrix(x, y, n, big = false) {
+      let [, , , c, bg] = specs[n.k],
+        cols = n.cols,
+        d = Math.min(25, 120 / cols, 68 / (n.rows + 0.2 * cols)),
+        w = d * cols,
+        h = n.rows * d
+      let s =
+        '<g transform="translate(' + (x - w / 2) + ' ' + (y - h / 2 + w * 0.1) + ') skewY(-11)">'
+      s += rect(-6, 5, w + 1, h + 1, c, 'none', 4) + rect(-3, 2, w + 1, h + 1, bg, c, 4)
+      n.v.forEach((v, i) => {
+        let a = (i % cols) * d,
+          b = Math.floor(i / cols) * d
+        s +=
+          '<g ' +
+          (n.edit ? 'data-cell="' + i + '"' : '') +
+          '>' +
+          rect(a, b, d, d, v < 0 ? '#ffdfc9' : bg, 'white', 3) +
+          txt(
+            a + d / 2,
+            b + d / 2 + d * 0.18,
+            num(v),
+            'mono',
+            'fill:' + (v < 0 ? '#a2451e' : c) + ';font-size:' + Math.min(14, d * 0.54) + 'px',
+          ) +
+          '</g>'
+      })
+      return s + '</g>'
+    }
+    function curve(x, y, n, big = false) {
+      let d = big ? 66 : 29,
+        c = specs[n.k][3],
+        s = line(x - d, y, x + d, y, '#bbcad6') + line(x, y - d, x, y + d, '#bbcad6')
+      return (
+        s +
+        '<polyline fill="none" stroke="' +
+        c +
+        '" stroke-width="4" points="' +
+        Array.from({ length: 41 }, (_, i) => {
+          let a = i / 20 - 1
+          return [x + a * d, y - d * (n.k === 2 ? Math.max(0, a) : Math.tanh(3 * a))]
+        }).join(' ') +
+        '"/>'
+      )
+    }
+    function endpoint(cx, x, label) {
+      return (
+        rect(cx - 48, 120, 96, 84, '#182854') +
+        txt(cx, 148, label, '', 'fill:#c0dfed;font-size:13px') +
+        txt(
+          cx,
+          179,
+          vec(x),
+          'mono',
+          'fill:white;font-size:' + Math.min(15, 145 / vec(x).length) + 'px',
+        )
+      )
+    }
+    let network = false,
+      camera = null,
+      pan = null,
+      focus = [0, 1],
+      params = [],
+      models = [],
+      span = 0
+    const cap = (x, a, b) => Math.max(a, Math.min(b, x))
+    const color = (w) => (w < 0 ? '#d66529' : w > 0 ? '#2364bd' : '#8495a0')
+    const signed = (w) => (w >= 0 ? '+' + num(w) : num(w))
+    function expression(n, x, j) {
+      const t = n.k === 0 ? '' : num(x[j])
+      return n.k === 0
+        ? x
+            .map(
+              (v, k) =>
+                (k ? signed(n.v[j * x.length + k]) : num(n.v[j * x.length + k])) +
+                '×(' +
+                num(v) +
+                ')',
+            )
+            .join(' ')
+        : n.k === 1
+          ? t + ' + (' + n.v[j] + ')'
+          : nameOf(n) + '(' + t + ')'
+    }
+    function board(a, x, width, scale, top = true) {
+      let gap = (width - 144) / (a.length + 1),
+        h = line(72, 162, width - 72, 162, '#8da3d1', 3) + endpoint(72, x, '输入 x')
+      for (let i = 0; i <= a.length; i++) {
+        const cx = 72 + gap * (i + 0.5)
+        if (top) {
+          slots.push(cx)
+          const hi = pending === i || drag?.slot === i
+          h +=
+            '<g data-slot="' +
+            i +
+            '"><circle cx="' +
+            cx +
+            '" cy="162" r="' +
+            (hi ? 21 : 14) +
+            '" fill="' +
+            (hi ? '#0e9280' : 'white') +
+            '" stroke="#7ba8ac" stroke-dasharray="3 2"/>' +
+            txt(cx, 168, '+', '', 'fill:' + (hi ? 'white' : '#087d75') + ';font-size:19px') +
+            '</g>'
+        }
+        if (i === a.length) break
+        const n = a[i],
+          u = 72 + gap * (i + 1),
+          [, , , c, bg] = specs[n.k],
+          chosen = top && sel.includes(i),
+          v = x
+        x = step(x, n)
+        let near = scale >= 1.3,
+          far = scale < 0.68
+        let height = far ? 110 : near ? 237 + 14 * Math.max(0, x.length - 2) : 195,
+          y = 162 - height / 2
+        h +=
+          '<g transform="translate(' +
+          u +
+          ' 0)" ' +
+          (top ? 'data-node="' + i + '"' : '') +
+          '>' +
+          rect(-75, y + 4, 150, height, '#d3dff3', 'none', 13) +
+          rect(
+            -75,
+            y,
+            150,
+            height,
+            'white',
+            chosen ? '#1538d7' : '#aec6d5',
+            13,
+            'class="face" stroke-width="' + (chosen ? 3 : 1.3) + '"',
+          ) +
+          rect(-68, y + 7, 136, 30, bg, 'none', 8) +
+          txt(
+            0,
+            y + 27,
+            nameOf(n),
+            '',
+            'fill:' + c + ';font-size:' + (nameOf(n).length > 7 ? 10 : 15) + 'px',
+          )
+        let shape =
+          n.k === 0
+            ? 'W ' + n.rows + ' × ' + n.cols
+            : n.k === 1
+              ? 'b ' + n.rows + ' × 1'
+              : v.length + ' → ' + x.length
+        h += txt(0, y + 52, shape, 'mono', 'font-size:13px;fill:' + c)
+        if (!far) {
+          if (n.k < 2) {
+            let id = params.push(n) - 1
+            h +=
+              '<g data-param="' +
+              id +
+              '">' +
+              matrix(0, near ? y + 108 : 163, { ...n, edit: near }) +
+              '</g>'
+          } else if (n.k < 4) h += curve(0, near ? y + 108 : 163, n)
+          else if (near) {
+            const w = 320 + 196 * n.kids.length,
+              r = 144 / w
+            h +=
+              '<g transform="translate(-72 ' +
+              (154 - 162 * r) +
+              ') scale(' +
+              r +
+              ')">' +
+              board(n.kids, v, w, scale * r, false) +
+              '</g>'
+          } else {
+            for (let j = 0; j < 3; j++) h += rect(-26 + j * 6, 137 + j * 7, 44, 26, bg, c, 5)
+            h += txt(0, 196, n.kids.length + ' 个部件', 'sub')
+          }
+          if (near) {
+            h += txt(
+              0,
+              y + 66,
+              '输入 ' + vec(v),
+              'mono',
+              'fill:#567186;font-size:' + Math.min(10, 205 / (vec(v).length + 4)) + 'px',
+            )
+            if (!n.kids)
+              for (let j = 0; j < x.length; j++) {
+                let str = expression(n, v, j) + ' = ' + num(x[j])
+                h += txt(
+                  0,
+                  y + 163 + 14 * j,
+                  str,
+                  'mono',
+                  'font-size:' + Math.min(11, 212 / str.length) + 'px;fill:' + c,
+                )
+              }
+            else h += txt(0, 209, '继续放大查看内部', 'sub', 'font-size:10px')
+          }
+        }
+        h +=
+          txt(
+            0,
+            y + height - 18,
+            vec(x),
+            'mono',
+            'font-size:' + Math.min(15, 214 / vec(x).length) + 'px',
+          ) + '</g>'
+        if (top && n.kids)
+          h +=
+            '<g data-open="' +
+            i +
+            '">' +
+            rect(u - 44, y + height + 14, 88, 26, 'white', '#ccdce6', 12) +
+            txt(u, y + height + 32, '编辑模块', 'sub') +
+            '</g>'
+      }
+      return h + endpoint(width - 72, x, '输出 y')
+    }
+    function flatten(arr) {
+      return arr.flatMap((n) => (n.kids ? flatten(n.kids) : [n]))
+    }
+    function layers() {
+      let list = flatten(chain()),
+        x = current(),
+        res = []
+      for (let i = 0; i < list.length;) {
+        let m = { x },
+          start = i
+        if (list[i]?.k === 0) m.w = list[i++]
+        if (list[i]?.k === 1) m.b = list[i++]
+        if ([2, 3].includes(list[i]?.k)) m.act = list[i++]
+        m.z = run(list.slice(start, i - (m.act ? 1 : 0)), x)
+        x = m.y = m.act ? step(m.z, m.act) : m.z
+        res.push(m)
+      }
+      return res
+    }
+    function neural() {
+      let edges = '',
+        nodes = '',
+        labels = ''
+      const base = 80,
+        dy = (n) => Math.min(123, 282 / Math.max(1, n - 1)),
+        py = (n, j) => 183 + (j - (n - 1) / 2) * dy(n)
+      const pitch = networkPitch()
+      function column(v, l, title, sub) {
+        const x = base + (l + 1) * pitch
+        nodes += txt(x, -21, title) + txt(x, -2, sub, 'sub')
+        v.forEach((value, j) => {
+          let y = py(v.length, j),
+            hot = focus[0] === l && focus[1] === j,
+            c = l < 0 ? '#2465bd' : '#1639cc',
+            r = Math.min(28, dy(v.length) * 0.39)
+          nodes += '<g ' + (l >= 0 ? 'data-neuron="' + l + ',' + j + '"' : '') + '>'
+          if (hot)
+            nodes += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="#c3d3ff"/>'
+          nodes +=
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="' +
+            r +
+            '" fill="' +
+            (hot ? c : 'white') +
+            '" stroke="' +
+            c +
+            '" stroke-width="2.5"/>' +
+            txt(
+              x,
+              y + 4,
+              num(value),
+              'mono',
+              'fill:' +
+                (hot ? 'white' : c) +
+                ';font-size:' +
+                Math.min(16, (2.8 * r) / num(value).length) +
+                'px',
+            ) +
+            '</g>'
+        })
+      }
+      function badge(n, id, x, y, c, label, width) {
+        let index = params.push(n) - 1
+        return (
+          '<g data-param="' +
+          index +
+          '"><g data-cell="' +
+          id +
+          '">' +
+          rect(x - width / 2, y - 12, width, 24, 'white', c, 8) +
+          txt(
+            x,
+            y + 4,
+            label,
+            'mono',
+            'fill:' + c + ';font-size:' + Math.min(14, (1.48 * width) / label.length) + 'px',
+          ) +
+          '</g></g>'
+        )
+      }
+      const inp = current()
+      column(inp, -1, '输入层', inp.length + ' 个输入')
+      let hidden = 0
+      models.forEach((m, l) => {
+        const u = base + (l + 1) * pitch,
+          isOutput = !models.slice(l + 1).some((o) => o.w)
+        column(
+          m.y,
+          l,
+          m.w ? (isOutput ? '输出层' : '隐藏层 ' + ++hidden) : '逐元素',
+          m.y.length + ' 个神经元' + (m.act ? ' · ' + nameOf(m.act) : ''),
+        )
+        m.y.forEach((value, j) => {
+          const hot = l === focus[0] && j === focus[1],
+            y = py(m.y.length, j)
+          if (hot && m.b)
+            labels += badge(m.b, j, u - 62, y - 10, '#8450b6', 'b ' + signed(m.b.v[j]), 52)
+          m.x.forEach((v, k) => {
+            if (!m.w && k !== j) return
+            const idx = j * m.x.length + k,
+              w = m.w?.v[idx] ?? 1,
+              c = m.w ? color(w) : '#8495a0',
+              y0 = py(m.x.length, k)
+            const edge =
+              '<g opacity="' +
+              (hot ? 1 : 0.21) +
+              '" ' +
+              (w === 0 ? 'stroke-dasharray="4 5"' : '') +
+              '>' +
+              line(u - pitch, y0, u, y, c, 1.1 + Math.min(6, Math.abs(w) * 1.25) + (hot ? 1 : 0)) +
+              '</g>'
+            edges = hot ? edges + edge : edge + edges
+            if (hot && m.w) {
+              const f = 0.32,
+                detailed = camera.z >= 1.3
+              labels += badge(
+                m.w,
+                idx,
+                u - pitch + pitch * f,
+                y0 * (1 - f) + y * f,
+                c,
+                detailed ? num(v) + '×(' + num(w) + ')=' + num(v * w) : signed(w),
+                detailed ? Math.min(104, pitch * 0.4) : 40,
+              )
+            }
+          })
+        })
+      })
+      const [l, j] = focus,
+        m = models[l]
+      if (!m) return txt(360, 160, '点击「添加隐藏层」开始搭建网络。')
+      const z = m.z[j],
+        sum = m.w ? step(m.x, m.w)[j] : m.x[j]
+      const eq = m.w ? expression(m.w, m.x, j) + ' = ' + num(sum) : num(sum)
+      $('#readout').innerHTML =
+        '<b>第 ' +
+        (l + 1) +
+        ' 层 · 神经元 ' +
+        (j + 1) +
+        '</b><code>' +
+        esc(eq) +
+        '</code>' +
+        (m.b
+          ? '<code>加偏置　' + num(sum) + ' + (' + num(m.b.v[j]) + ') = ' + num(z) + '</code>'
+          : '') +
+        (m.act ? '<code>' + nameOf(m.act) + '(' + num(z) + ') = ' + num(m.y[j]) + '</code>' : '')
+      return edges + nodes + labels
+    }
+    function networkPitch() {
+      return models.length <= 1 ? 520 : models.length === 2 ? 320 : 247
+    }
+    function dimensions() {
+      const matrices = flatten(chain()).filter((n) => n.k === 0)
+      return matrices.length
+        ? '<b>权重矩阵 · 输出 × 输入</b>' +
+            matrices
+              .map(
+                (n, i) =>
+                  '<button data-jump="' +
+                  i +
+                  '">W' +
+                  (i + 1) +
+                  '　' +
+                  n.rows +
+                  ' × ' +
+                  n.cols +
+                  '</button>',
+              )
+              .join('')
+        : ''
+    }
+    $('#readout').onclick = (e) => {
+      if (e.target.dataset.jump === undefined) return
+      const matrix = flatten(chain()).filter((n) => n.k === 0)[+e.target.dataset.jump]
+      while (!chain().includes(matrix)) {
+        const i = chain().findIndex((n) => n.kids && flatten(n.kids).includes(matrix))
+        if (i < 0) return
+        path.push(i)
+      }
+      const i = chain().indexOf(matrix)
+      sel = [i]
+      pending = null
+      render()
+      const z = 1.45
+      camera = {
+        z,
+        x: view.clientWidth / 2 - ((slots[i] + slots[i + 1]) / 2 - span / 2) * z,
+        y: view.clientHeight / 2,
+      }
+      draw()
+    }
+    function draw(fit = false) {
+      slots = []
+      params = []
+      models = network ? layers() : []
+      focus[0] = cap(focus[0], 0, Math.max(0, models.length - 1))
+      $('#readout').innerHTML = network ? '' : dimensions()
+      focus[1] = cap(focus[1], 0, (models[focus[0]]?.y.length ?? 2) - 1)
+      let width = network
+        ? models.length
+          ? 160 + networkPitch() * models.length
+          : 720
+        : Math.max(640, 320 + chain().length * 196)
+      let w = view.clientWidth,
+        h = view.clientHeight
+      if (!camera || span !== width)
+        camera = {
+          z: Math.max(
+            !fit && w < 560 ? 0.82 : 0,
+            Math.min(w / width, h / (network ? 410 : 334), 1.14),
+          ),
+          x: w / 2,
+          y: h / 2,
+        }
+      span = width
+      const { x, y, z } = camera
+      scene.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
+      let html = network ? neural() : board(chain(), current(), width, z)
+      scene.innerHTML =
+        '<g transform="translate(' +
+        x +
+        ' ' +
+        y +
+        ') scale(' +
+        z +
+        ') translate(' +
+        -width / 2 +
+        ' -162)">' +
+        html +
+        '</g>'
+      $('#scale').textContent = Math.round(z * 100) + '%'
+      $('#out').disabled = z <= Math.min(0.25, w / span)
+      $('#zoom').disabled = z >= 32
+      view.style.backgroundPosition = x + 'px ' + y + 'px'
+    }
+    function zoomAt(factor, px = view.clientWidth / 2, py = view.clientHeight / 2) {
+      let s = camera,
+        z = cap(s.z * factor, Math.min(0.25, view.clientWidth / span), 32),
+        r = z / s.z
+      camera = { z, x: px + (s.x - px) * r, y: py + (s.y - py) * r }
+      draw()
+    }
+
+    function checks() {
+      let count = 0
+      const rows = inputs.map((v, i) => {
+        const out = run(graphs[level], v),
+          goal = level ? target(target(v)) : target(v)
+        const pass = goal.every((a, j) => Math.abs(a - out[j]) < 1e-6)
+        if (pass) count++
+        const status = level === 2 ? '' : pass ? '✓ 一致' : '差异'
+        return (
+          '<button data-sample="' +
+          i +
+          '" aria-pressed="' +
+          (i === sample) +
+          '" class="' +
+          (i === sample ? 'active' : '') +
+          '"><span>样本 ' +
+          (i + 1) +
+          '</span><code>' +
+          vec(v) +
+          '</code><code>' +
+          vec(out) +
+          '</code><code>' +
+          (level === 2 ? '—' : vec(goal)) +
+          '</code><span class="' +
+          (pass ? 'pass' : 'fail') +
+          '">' +
+          status +
+          '</span></button>'
+        )
+      })
+      $('#checks').innerHTML =
+        '<div class="columns"><span>选择样本</span><span>输入 x</span><span>输出 y</span><span>目标</span><span>结果</span></div>' +
+        rows.join('')
+      $('#score').textContent =
+        level === 2 ? '切换输入，观察网络响应' : count + ' / ' + inputs.length + ' 组一致'
+      return count === inputs.length
+    }
+    function render(msg = '') {
+      sync()
+      say(msg)
+      kit()
+      document
+        .querySelectorAll('#levels button')
+        .forEach((b, i) => [
+          b.classList.toggle('on', i === level),
+          b.setAttribute('aria-pressed', String(i === level)),
+        ])
+      $('h1').textContent = ['搭出一个全连接层', '连续使用两次同一个模块', '自由搭建网络'][level]
+      $('#goal').textContent = [
+        '目标 y = ReLU(Wx + b)　把 ReLU 拖到 Add 与输出之间，再检查四组样本。',
+        '目标 y = F(F(x))　把第一关封装的积木拖进来两次。',
+        '从工具箱拖入积木，或点击添加。选择下方样本切换输入。',
+      ][level]
+      if (flatten(graphs[level]).filter((n) => n.k === 0).length > 1) {
+        $('h1').textContent = '多层全连接网络'
+        $('#goal').textContent = '点击画布下方的矩阵尺寸，直接查看权重与计算过程。'
+      }
+      if (network)
+        $('#goal').textContent = '添加隐藏层，用 − / ＋ 改变宽度。切换积木视图查看同步变化的矩阵。'
+      $('#test').innerHTML =
+        '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>' +
+        (level === 2 ? '运行样本' : '检查结果')
+      let a = graphs[level],
+        crumb = '<button data-depth="0">主画布</button>'
+      path.forEach((i, j) => {
+        crumb += ' › <button data-depth="' + (j + 1) + '">' + esc(nameOf(a[i])) + '</button>'
+        a = a[i].kids
+      })
+
+      $('#blocks').setAttribute('aria-pressed', String(!network))
+      $('#neurons').setAttribute('aria-pressed', String(network))
+      $('#blocks').classList.toggle('active', !network)
+      $('#neurons').classList.toggle('active', network)
+      $('#crumb').innerHTML = crumb
+      $('#undo').disabled = !undo.length
+
+      $('#hint').textContent = network
+        ? '点击神经元追踪输入，拖动连线上的数值调整权重。滚轮缩放，拖动空白平移。'
+        : pending !== null
+          ? '点击工具箱中的积木插入此处。'
+          : sel.length
+            ? '已选 ' + sel.length + ' 块 · Shift 点击可连续选择，拖动可换位。'
+            : '滚轮放大看算式，上下拖动数值调参。拖空白平移，点击百分比复位。'
+      $('#actions').innerHTML = network
+        ? ''
+        : (sel.length ? '<button id="del">删除</button>' : '') +
+          (a.length
+            ? '<button id="all">全选</button><button class="primary" id="group">' +
+              (sel.length ? '封装所选' : '封装全部') +
+              '</button>'
+            : '')
+      draw()
+      checks()
+    }
+
+    function enter(i) {
+      if (!chain()[i]?.kids) return
+      path.push(i)
+      sel = []
+      pending = null
+      camera = null
+      render()
+    }
+    function back() {
+      if (path.length) sel = [path.pop()]
+      pending = null
+      camera = null
+      render()
+    }
+    function insert(index, n, from) {
+      let a = chain()
+      save()
+      if (from !== undefined) {
+        a.splice(from, 1)
+        if (from < index) index--
+      }
+      a.splice(index, 0, copy(n))
+      sel = []
+      pending = null
+      render()
+
+      if (span * camera.z > view.clientWidth) {
+        camera.x =
+          view.clientWidth / 2 - ((slots[index] + slots[index + 1]) / 2 - span / 2) * camera.z
+        draw()
+      }
+    }
+    function group() {
+      let a = chain()
+      if (!a.length) return
+      if (!sel.length) sel = a.map((_, i) => i)
+      $('#summary').textContent =
+        sel.map((i) => nameOf(a[i])).join(' → ') + '。封装后仍可放大查看内部。'
+      $('#name').value = lib.length ? '模块 ' + (lib.length + 1) : '激活层组'
+      $('#pack').showModal()
+      $('#name').select()
+    }
+    $('#cancel').onclick = () => $('#pack').close()
+    $('form').onsubmit = (e) => {
+      e.preventDefault()
+      let name = $('#name').value.trim()
+      if (!name) return
+      save()
+      let a = chain(),
+        n = { k: 4, v: [], name, kids: a.splice(sel[0], sel.length) }
+      a.splice(sel[0], 0, n)
+      lib.push(copy(n))
+      sel = [sel[0]]
+      $('#pack').close()
+      render('已加入「我的模块」。放大可查看内部，拖出副本可以复用。')
+    }
+    $('#actions').onclick = (e) => {
+      let a = chain()
+      switch (e.target.id) {
+        case 'group':
+          group()
+          break
+        case 'all':
+          sel = a.map((_, i) => i)
+          render()
+          break
+        case 'back':
+          back()
+          break
+        case 'del':
+          save()
+          a.splice(sel[0], sel.length)
+          sel = []
+          render()
+          break
+      }
+    }
+    $('#levels').onclick = (e) => {
+      let i = [...$('#levels').children].indexOf(e.target)
+      if (i < 0) return
+      level = i
+      root()
+      render(level === 1 && !lib.length ? '先在第一关点击「封装全部」，创建一块可复用的积木。' : '')
+    }
+    $('#undo').onclick = () => {
+      let s = undo.pop()
+      if (!s) return
+      ;({ graphs, lib, level } = s)
+      root()
+      render()
+    }
+    $('#reset').onclick = () => {
+      save()
+      graphs[level] = start()[level]
+      root()
+      render('当前画布已重置，自制模块已保留。')
+    }
+
+    $('#zoom').onclick = () => zoomAt(1.32)
+    $('#out').onclick = () => zoomAt(1 / 1.32)
+    $('#scale').onclick = () => {
+      camera = null
+      draw(true)
+    }
+    for (const mode of ['blocks', 'neurons'])
+      $('#' + mode).onclick = () => {
+        network = mode === 'neurons'
+        camera = null
+        pending = null
+        render()
+      }
+    $('#crumb').onclick = (e) => {
+      if (e.target.dataset.depth !== undefined) {
+        path.length = +e.target.dataset.depth
+        camera = null
+        sel = []
+        pending = null
+        render()
+      }
+    }
+    $('#checks').onclick = (e) => {
+      let b = e.target.closest('button')
+      if (b) {
+        sample = +b.dataset.sample
+        render()
+      }
+    }
+    $('#test').onclick = () => {
+      let ok = checks()
+      if (level === 2) {
+        say('已运行四组输入，点击样本查看计算过程。')
+        return
+      }
+      if (!ok) {
+        say('输出还不一致。点击标有「差异」的样本，逐块检查数值。')
+        return
+      }
+      root()
+      render(
+        level ? '四组样本全部通过！试试进入两个模块，单独修改其中一个。' : '四组样本全部通过！',
+      )
+      if (!level) {
+        let b = document.createElement('button')
+        b.textContent = graphs[0].length === 1 && graphs[0][0].kids ? '进入第二关' : '封装全部'
+        b.onclick = () =>
+          b.textContent === '封装全部' ? group() : $('#levels').children[1].click()
+        $('#msg').append(b)
+      }
+    }
+
+    view.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || drag || !e.deltaY) return
+        e.preventDefault()
+        let r = scene.getBoundingClientRect()
+        zoomAt(
+          Math.exp(-cap(e.deltaY * (e.deltaMode === 1 ? 18 : 1), -160, 160) * 0.0025),
+          e.clientX - r.left,
+          e.clientY - r.top,
+        )
+      },
+      { passive: false },
+    )
+    function locate(e) {
+      let x = (e.clientX - scene.getBoundingClientRect().left - camera.x) / camera.z + span / 2
+      return slots.reduce((j, t, i) => (Math.abs(t - x) < Math.abs(slots[j] - x) ? i : j), 0)
+    }
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || drag || $('#pack').open) return
+      let b = e.target.closest('[data-tool],[data-node],[data-cell]')
+
+      if (!b) {
+        if (
+          scene.contains(e.target) &&
+          !e.target.closest('[data-neuron],[data-slot],[data-open]')
+        ) {
+          pan = { x: e.clientX - camera.x, y: e.clientY - camera.y, id: e.pointerId }
+          scene.setPointerCapture(e.pointerId)
+        }
+        return
+      }
+      let { tool, node, cell } = b.dataset
+      if (e.pointerType === 'mouse') e.preventDefault()
+      let n =
+        cell !== undefined
+          ? params[+b.closest('[data-param]').dataset.param]
+          : tool !== undefined
+            ? tools()[+tool]
+            : chain()[+node]
+      drag = {
+        n,
+        tool,
+        node,
+        cell,
+        x: e.clientX,
+        y: e.clientY,
+        v: n.v[+cell],
+        id: e.pointerId,
+        shift: e.shiftKey,
+      }
+      document.body.setPointerCapture(e.pointerId)
+    })
+    document.addEventListener('pointermove', (e) => {
+      if (pan?.id === e.pointerId) {
+        camera.x = e.clientX - pan.x
+        camera.y = e.clientY - pan.y
+        draw()
+        return
+      }
+      let d = drag
+      if (!d || d.id !== e.pointerId) return
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return
+      if (!d.moved && d.cell !== undefined) save()
+      d.moved = true
+      if (d.cell !== undefined) {
+        d.n.v[+d.cell] = Math.max(-9, Math.min(9, d.v + Math.round((d.y - e.clientY) / 13)))
+        draw()
+        checks()
+        $('#undo').disabled = false
+        return
+      }
+      let g = $('#ghost')
+      if (!g) {
+        g = document.createElement('div')
+        g.id = 'ghost'
+        g.textContent = nameOf(d.n)
+        document.body.append(g)
+      }
+      g.style.left = e.clientX + 'px'
+      g.style.top = e.clientY + 'px'
+      let r = view.getBoundingClientRect()
+      if (e.clientX < r.left + 28) camera.x += 15
+      else if (e.clientX > r.right - 28) camera.x -= 15
+      let i = locate(e)
+      if (i !== d.slot) {
+        d.slot = i
+        draw()
+      }
+    })
+    document.addEventListener('pointerup', (e) => {
+      pan = null
+      let d = drag
+      if (!d || d.id !== e.pointerId) return
+      drag = null
+      $('#ghost')?.remove()
+      if (d.cell !== undefined) {
+        render()
+        return
+      }
+      let a = chain(),
+        i = +d.node
+      if (!d.moved) {
+        if (d.tool !== undefined) {
+          insert(pending ?? a.length, d.n)
+          return
+        }
+        pending = null
+        if (d.shift && sel.length) {
+          let start = Math.min(sel[0], i),
+            end = Math.max(sel.at(-1), i)
+          sel = Array.from({ length: end - start + 1 }, (_, j) => j + start)
+        } else sel = sel.length === 1 && sel[0] === i ? [] : [i]
+        render()
+        return
+      }
+      let r = view.getBoundingClientRect()
+      if (
+        e.clientX >= r.left &&
+        e.clientX <= r.right &&
+        e.clientY >= r.top &&
+        e.clientY <= r.bottom
+      )
+        insert(locate(e), d.n, d.node === undefined ? undefined : i)
+      else draw()
+    })
+    document.addEventListener('pointercancel', () => {
+      pan = null
+      drag = null
+      $('#ghost')?.remove()
+      render()
+    })
+    $('#kit').onclick = (e) => {
+      if (network) {
+        let control = e.target.closest('[data-change]')
+        if (control) editLayer(control.dataset.change, +control.dataset.layer)
+        return
+      }
+      if (e.detail === 0 && e.target.closest('button'))
+        insert(pending ?? chain().length, tools()[+e.target.closest('button').dataset.tool])
+    }
+    scene.onclick = (e) => {
+      const circle = e.target.closest('[data-neuron]')
+      if (circle) {
+        focus = circle.dataset.neuron.split(',').map(Number)
+        draw()
+        return
+      }
+
+      let t = e.target.closest('[data-slot],[data-open]')
+      if (t?.dataset.open !== undefined) enter(+t.dataset.open)
+      else if (t) {
+        pending = +t.dataset.slot
+        sel = []
+        render()
+      } else if (e.target === scene) {
+        pending = null
+        sel = []
+        render()
+      }
+    }
+    document.onkeydown = (e) => {
+      if ($('dialog[open]')) return
+      if (e.key === 'Escape') back()
+      if (!network && e.key === 'Delete') $('#del')?.click()
+      if (e.ctrlKey && e.key === 'z') $('#undo').click()
+    }
+    window.addEventListener('resize', () => {
+      camera = null
+      draw()
+    })
+    render()
+  </script>
+</html>
