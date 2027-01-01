@@ -5,7 +5,8 @@ test('worker computes the selected window and language preserves the experiment'
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('./convolution.html')
-  await expect(page).toHaveTitle(/\| Tensorarium$/)
+  await expect(page).toHaveTitle(/\| Tensorarium 张量馆$/)
+  await expect(page.getByRole('link', { name: 'Tensorarium 张量馆 首页' })).toBeVisible()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://tensorarium.com/convolution',
@@ -28,6 +29,12 @@ test('worker computes the selected window and language preserves the experiment'
   await page.getByRole('button', { name: '下一格' }).press('Enter')
   await page.getByRole('button', { name: 'English' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page).toHaveTitle('How does convolution detect edges? | Tensorarium')
+  await expect(page.getByRole('link', { name: 'Tensorarium home' })).toHaveText('Tensorarium')
+  await expect(page.locator('meta[name=description]')).toHaveAttribute(
+    'content',
+    /An Interactive Neural Network Laboratory\. See how neural networks work\./,
+  )
   await expect(page.getByRole('button', { name: 'Horizontal edges' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -39,6 +46,9 @@ test('worker computes the selected window and language preserves the experiment'
     'true',
   )
   await expect(value).toHaveText('2')
+  await page.getByRole('button', { name: '中文' }).click()
+  await expect(page).toHaveTitle(/\| Tensorarium 张量馆$/)
+  await expect(page.getByRole('link', { name: 'Tensorarium 张量馆 首页' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(errors).toEqual([])
 })

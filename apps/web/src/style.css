@@ -4,7 +4,7 @@
   --ink: #16203a;
   --muted: #536683;
   --line: #d7dfed;
-  --accent: #5745dd;
+  --accent: #1538d7;
   --plot: #101b33;
   --mint: #47e4c6;
   --coral: #ff8c81;
@@ -26,12 +26,8 @@ header {
   border-bottom: 1px solid var(--line);
 }
 header .wrap {
-  height: 72px;
-}
-.brand {
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  font-size: 24px;
+  height: 56px;
+  font-size: 14px;
 }
 button {
   cursor: pointer;

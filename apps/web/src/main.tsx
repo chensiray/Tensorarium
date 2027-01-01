@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import type { RunRequest, RunResponse, Tensor2D } from '@tensorarium/core'
 import { copy, type Language } from './content'
 import './style.css'
+import { showNavigation } from './site/lab-nav'
+import { brand } from './site/brand'
 
 const input: Tensor2D = {
   shape: [7, 7],
@@ -96,16 +98,21 @@ function App() {
   const coords = (i: number) => '[' + Math.floor(i / 5) + ', ' + (i % 5) + ']'
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
-    document.title = t.title + ' | Tensorarium'
-  }, [lang, t.title])
+    const identity = brand[lang]
+    document.title = t.title + ' | ' + identity.name
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (description)
+      description.content =
+        lang === 'zh'
+          ? `${identity.name} · ${identity.subtitle}。${t.intro}`
+          : `${identity.name} · ${identity.subtitle}. ${identity.slogan} ${t.intro}`
+    showNavigation()
+  }, [lang, t])
   return (
     <>
       <header>
         <div className="wrap flex items-center justify-between">
-          <div className="brand flex items-center gap-2">
-            <img src="./favicon.svg" width="38" height="38" alt="" />
-            Tensorarium
-          </div>
+          <a href="./#/explore">{lang === 'zh' ? '← 探索馆' : '← Explore'}</a>
           <button className="language" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>
             <svg
               width="18"

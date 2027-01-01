@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="zh-CN">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Tensorarium · 积木工坊</title>
+  <title>积木工坊 | Tensorarium 张量馆</title>
+  <meta
+    name="description"
+    content="在 Tensorarium 张量馆的积木工坊里，搭建、封装和复用神经网络模块，逐项检查样本的计算结果。"
+  />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     :root {
@@ -123,13 +127,14 @@
       border-bottom: 1px solid var(--line);
     }
     .brand {
+      gap: 8px;
       letter-spacing: -1px;
       font-size: 23px;
       font-weight: 700;
     }
     .brand svg {
-      height: 42px;
-      width: 42px;
+      height: 38px;
+      width: 38px;
     }
     header button {
       border: none;
@@ -180,12 +185,38 @@
       border-radius: 3px;
     }
     #levels:before {
-      content: '神经网络入门';
+      content: '积木闯关';
       font-weight: 700;
       margin-right: 15px;
       padding-right: 19px;
       border-right: 1px solid #cbd4e2;
       margin-bottom: 6px;
+    }
+    header #levels {
+      margin: 0;
+      border: 0;
+    }
+    header #levels:before {
+      margin-bottom: 0;
+    }
+    header #levels button:last-child,
+    header #levels[data-mode='free'],
+    header #levels:not([data-mode='free']) + #studio-return {
+      display: none;
+    }
+    header #levels button,
+    #studio-return {
+      min-height: 44px;
+      padding-block: 8px;
+    }
+    #studio-return {
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      color: var(--blue);
+    }
+    #checks.free > * {
+      grid-template-columns: 1fr 1.4fr 1.4fr;
     }
     #mission {
       margin-bottom: 18px;
@@ -579,7 +610,6 @@
       }
       .brand {
         font-size: 19px;
-        gap: 5px;
       }
       .brand svg {
         width: 34px;
@@ -916,7 +946,7 @@
       <input id="name" aria-label="积木名称" required maxlength="14" />
       <div class="row">
         <button type="button" id="cancel">取消</button
-        ><button class="primary">封装并加入工具箱</button>
+        ><button class="primary">封装并加入我的模块</button>
       </div>
     </form>
   </dialog>
@@ -928,15 +958,18 @@
 
     const categories = [
       {
-        title: '神经网络入门',
+        title: '学习 · 积木闯关',
         items: [
           { name: '搭出一个全连接层', page: 0 },
           { name: '封装与复用', page: 1 },
-          { name: '自由搭建', page: 2 },
         ],
       },
       {
-        title: '交互实验',
+        title: '工作室',
+        items: [{ name: '自由搭建', page: 2 }],
+      },
+      {
+        title: '探索馆',
         items: [
           /* hosted-experiments */
           { name: '卷积显微镜', url: '../interaction-lab/index.html#conv' },
@@ -945,6 +978,13 @@
         ],
       },
     ]
+    if ($('#lab-nav')) {
+      const backToStudio = document.createElement('a')
+      backToStudio.id = 'studio-return'
+      backToStudio.href = '../index.html#/studio'
+      backToStudio.textContent = '← 网络工作室'
+      $('header').prepend($('#levels'), backToStudio)
+    }
     $('#shelf').innerHTML = categories
       .map(
         (c) =>
@@ -986,9 +1026,11 @@
         [0, 0],
       ],
       start = () => [[make(0), make(1)], [], []]
+    const modes = ['build', 'reuse', 'free']
+    const currentLevel = () => Math.max(0, modes.indexOf(location.hash.slice(1)))
     let graphs = start(),
       lib = [],
-      level = 0,
+      level = currentLevel(),
       path = [],
       sel = [],
       sample = 1,
@@ -1171,7 +1213,11 @@
       )
     }
     function tools() {
-      return [0, 1, 2, 3].map(make).concat(lib)
+      const available = [0, 1, 2, 3].map(make).concat(lib)
+      // A direct link to lesson two has no previously packed module in memory.
+      if (level === 1 && !lib.length)
+        available.push({ ...make(4), name: '示例全连接层', kids: [0, 1, 2].map(make) })
+      return available
     }
     function kit() {
       if (network) {
@@ -1180,14 +1226,17 @@
           '<div><div class="key" style="color:#2364bd">━━　正权重</div><div class="key" style="color:#c55822">━━　负权重</div><div class="key" style="color:#8450b6">b　　偏置</div><p>选中神经元，调节它的输入权重。</p></div>'
         return
       }
-      let list = tools()
-      $('#kit').innerHTML =
-        '<h2>基础积木</h2>' +
-        list.slice(0, 4).map(kitItem).join('') +
-        '<h2>我的模块</h2>' +
-        (lib.length
-          ? lib.map((n, i) => kitItem(n, i + 4)).join('')
-          : '<p>把相邻积木封装起来，就能在下一关复用。</p>')
+      const list = tools()
+      const basics = '<h2>基础积木</h2>' + list.slice(0, 4).map(kitItem).join('')
+      const modules =
+        (level === 1 && !lib.length ? '<h2>示例模块</h2>' : '<h2>我的模块</h2>') +
+        (list.length > 4
+          ? list
+              .slice(4)
+              .map((n, i) => kitItem(n, i + 4))
+              .join('')
+          : '<p>选中相邻的积木，封装后就能在这里复用。</p>')
+      $('#kit').innerHTML = level === 1 ? modules + basics : basics + modules
     }
     const txt = (x, y, s, cls = '', style = '') =>
       '<text x="' +
@@ -1651,7 +1700,7 @@
         ? models.length
           ? 160 + networkPitch() * models.length
           : 720
-        : Math.max(640, 320 + chain().length * 196)
+        : Math.max(Math.min(640, view.clientWidth), 320 + chain().length * 196)
       let w = view.clientWidth,
         h = view.clientHeight
       if (!camera || span !== width)
@@ -1693,13 +1742,19 @@
     }
 
     function checks() {
+      const free = level === 2
+      $('#checks').classList.toggle('free', free)
       let count = 0
       const rows = inputs.map((v, i) => {
-        const out = run(graphs[level], v),
-          goal = level ? target(target(v)) : target(v)
-        const pass = goal.every((a, j) => Math.abs(a - out[j]) < 1e-6)
-        if (pass) count++
-        const status = level === 2 ? '' : pass ? '✓ 一致' : '差异'
+        const out = run(graphs[level], v)
+        let comparison = ''
+        if (!free) {
+          const goal = level ? target(target(v)) : target(v)
+          const pass =
+            out.length === goal.length && goal.every((a, j) => Math.abs(a - out[j]) < 1e-6)
+          if (pass) count++
+          comparison = `<code>${vec(goal)}</code><span class="${pass ? 'pass' : 'fail'}">${pass ? '✓ 一致' : '差异'}</span>`
+        }
         return (
           '<button data-sample="' +
           i +
@@ -1713,17 +1768,15 @@
           vec(v) +
           '</code><code>' +
           vec(out) +
-          '</code><code>' +
-          (level === 2 ? '—' : vec(goal)) +
-          '</code><span class="' +
-          (pass ? 'pass' : 'fail') +
-          '">' +
-          status +
-          '</span></button>'
+          '</code>' +
+          comparison +
+          '</button>'
         )
       })
       $('#checks').innerHTML =
-        '<div class="columns"><span>选择样本</span><span>输入 x</span><span>输出 y</span><span>目标</span><span>结果</span></div>' +
+        '<div class="columns"><span>选择样本</span><span>输入 x</span><span>输出 y</span>' +
+        (free ? '' : '<span>目标</span><span>结果</span>') +
+        '</div>' +
         rows.join('')
       $('#score').textContent =
         level === 2 ? '切换输入，观察网络响应' : count + ' / ' + inputs.length + ' 组一致'
@@ -1733,6 +1786,10 @@
       sync()
       say(msg)
       kit()
+      $('#levels').dataset.mode = modes[level]
+      document.title =
+        ['搭出一个全连接层 · 学习', '封装与复用 · 学习', '自由搭建 · 工作室'][level] +
+        ' | Tensorarium 张量馆'
       document
         .querySelectorAll('#levels button')
         .forEach((b, i) => [
@@ -1742,10 +1799,12 @@
       $('h1').textContent = ['搭出一个全连接层', '连续使用两次同一个模块', '自由搭建网络'][level]
       $('#goal').textContent = [
         '目标 y = ReLU(Wx + b)　把 ReLU 拖到 Add 与输出之间，再检查四组样本。',
-        '目标 y = F(F(x))　把第一关封装的积木拖进来两次。',
-        '从工具箱拖入积木，或点击添加。选择下方样本切换输入。',
+        lib.length
+          ? '目标 y = F(F(x))　把第一关封装的积木拖进来两次。'
+          : '目标 y = F(F(x))　添加两次「示例全连接层」，或返回第一关封装自己的模块。',
+        '拖入积木或点击添加。选择下方样本切换输入。',
       ][level]
-      if (flatten(graphs[level]).filter((n) => n.k === 0).length > 1) {
+      if (level === 2 && flatten(graphs[level]).filter((n) => n.k === 0).length > 1) {
         $('h1').textContent = '多层全连接网络'
         $('#goal').textContent = '点击画布下方的矩阵尺寸，直接查看权重与计算过程。'
       }
@@ -1771,7 +1830,7 @@
       $('#hint').textContent = network
         ? '点击神经元追踪输入，拖动连线上的数值调整权重。滚轮缩放，拖动空白平移。'
         : pending !== null
-          ? '点击工具箱中的积木插入此处。'
+          ? '点击基础积木或模块插入此处。'
           : sel.length
             ? '已选 ' + sel.length + ' 块 · Shift 点击可连续选择，拖动可换位。'
             : '滚轮放大看算式，上下拖动数值调参。拖空白平移，点击百分比复位。'
@@ -1867,14 +1926,20 @@
     $('#levels').onclick = (e) => {
       let i = [...$('#levels').children].indexOf(e.target)
       if (i < 0) return
-      level = i
-      root()
-      render(level === 1 && !lib.length ? '先在第一关点击「封装全部」，创建一块可复用的积木。' : '')
+      location.hash = modes[i]
     }
+    window.addEventListener('hashchange', () => {
+      level = currentLevel()
+      network = false
+      root()
+      render()
+      $('#kit').scrollLeft = 0
+    })
     $('#undo').onclick = () => {
       let s = undo.pop()
       if (!s) return
       ;({ graphs, lib, level } = s)
+      if (currentLevel() !== level) location.hash = modes[level]
       root()
       render()
     }
@@ -2099,7 +2164,7 @@
       }
     }
     document.onkeydown = (e) => {
-      if ($('dialog[open]')) return
+      if ($('dialog[open]') || e.target.id === 'lab-nav') return
       if (e.key === 'Escape') back()
       if (!network && e.key === 'Delete') $('#del')?.click()
       if (e.ctrlKey && e.key === 'z') $('#undo').click()

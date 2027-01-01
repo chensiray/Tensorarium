@@ -2,9 +2,12 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="icon" href="../block-lab/favicon.svg" type="image/svg+xml" /><title>
-    Tensorarium · 交互实验室
-  </title>
+  <link rel="icon" href="../block-lab/favicon.svg" type="image/svg+xml" />
+  <title>交互实验室 | Tensorarium 张量馆</title>
+  <meta
+    name="description"
+    content="在 Tensorarium 张量馆的探索馆里，观察卷积窗口，拖动基向量改变空间，用探针追踪神经信号。"
+  />
   <style>
     * {
       box-sizing: border-box;
@@ -34,6 +37,9 @@
       padding: 0 4%;
       height: 74px;
       justify-content: space-between;
+    }
+    header .row {
+      gap: 8px;
     }
     strong {
       font:
@@ -230,7 +236,7 @@
   </style>
   <header>
     <div class="row">
-      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
         <g transform="scale(.64)">
           <path fill="#10162b" fill-rule="evenodd" d="M4 15H24V23H12V77H24V85H4Z" />
           <g transform="translate(100 0) scale(-1 1)">
@@ -272,7 +278,9 @@
     const range = (n) => Array.from({ length: n }, (_, i) => i),
       clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
       fmt = (x) => Number(x.toFixed(2))
-    let tab = { '#space': 1, '#probe': 2 }[location.hash] ?? 0,
+    const experiments = ['conv', 'space', 'probe']
+    const currentTab = () => Math.max(0, experiments.indexOf(location.hash.slice(1)))
+    let tab = currentTab(),
       S = [],
       drag = null
     const titles = ['追踪一次卷积', '用两个向量改变空间', '给网络接上示波器']
@@ -626,6 +634,8 @@
     }
     function render() {
       document.querySelectorAll('nav button').forEach((b, i) => b.classList.toggle('on', tab === i))
+      if ($('h1').textContent !== titles[tab])
+        document.title = titles[tab] + ' · 探索馆 | Tensorarium 张量馆'
       $('h1').textContent = titles[tab]
       $('#modes').innerHTML = modes[tab]
         .map(
@@ -659,11 +669,14 @@
     document.querySelectorAll('nav button').forEach(
       (b, i) =>
         (b.onclick = () => {
-          tab = i
-          $('#paper').scrollLeft = 0
-          render()
+          location.hash = experiments[i]
         }),
     )
+    window.addEventListener('hashchange', () => {
+      tab = currentTab()
+      $('#paper').scrollLeft = 0
+      render()
+    })
     $('#reset').onclick = () => {
       S[tab] = initial()[tab]
       $('footer').innerHTML = ''
